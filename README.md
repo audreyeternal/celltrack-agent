@@ -12,18 +12,15 @@
 
 ## Overview
 
-We introduce an agentic proofreading framework for live-cell microscopy tracking. A vision-language agent inspects suspicious tracking events, gathers visual and temporal evidence, and corrects segmentation, linking, and division errors through validated edits. We release the repair harness, a seven-collection benchmark, and two post-trained open-weight models for local deployment.
+Automated live-cell tracking typically separates segmentation from linking, so upstream mask errors such as merged cells, split fragments, or missed detections propagate directly into broken tracks and wrong divisions. Obtaining reliable trajectories therefore still requires tedious manual proofreading.
 
-```mermaid
-flowchart LR
-    A[Initial cell tracking] --> B[Error screening]
-    B --> C[VLM repair agent]
-    C <--> D[Visual, motion and lineage tools]
-    C --> E[SAM 2 and tracking edits]
-    E --> F[Validation and state update]
-    F --> G[Corrected tracking]
-    F --> C
-```
+This project automates that proofreading loop by mirroring how a human expert inspects a tracking error. Rather than judging from a single static frame, a vision-language agent examines a flagged event step by step: scrolling across neighboring frames, zooming in on touching boundaries, checking motion and lineage context, calling SAM 2 when a mask must be added or redrawn, and applying validated mask, link, and division edits until the trajectories are consistent.
+
+This repository releases three components:
+
+- **Agentic repair harness**: an interactive environment with visual, motion, lineage, and SAM 2 tools plus validated tracking edits for joint segmentation, linking, and division repair.
+- **Multi-collection benchmark**: 647 repair cases (881 target errors) and 110 held-out movies across 7 microscopy collections (5 in-distribution and 2 zero-shot out-of-distribution) to evaluate both target fixes and unintended side effects.
+- **Open-weight local models**: post-trained VLM checkpoints (`Qwen3.8-27B-DPO` and `Qwen4-35B-A3B-DPO`) for local deployment at zero API cost, narrowing the gap to proprietary frontier models and generalizing to unseen datasets.
 
 ## Released resources
 
