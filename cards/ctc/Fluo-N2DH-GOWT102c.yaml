@@ -1,0 +1,37 @@
+# Dataset card (L1) of a Cell Tracking Challenge sequence (experiments/ctc/oracle.sh). 'measured' is harness.profile's on the
+# tracking under review: Cellpose-SAM fine-tuned (models/cpsam_ctc01) + Trackastra general_2d greedy (experiments/ctc/baseline.sh);
+# 'human' is experiments/ctc/human.yaml's entry of the dataset. The reference is Hang's annotation (data/ctc/<seq>_GT).
+name: CTC Fluo-N2DH-GOWT102 (Cellpose-SAM + Trackastra greedy)
+dataset: CTC
+reference_border_px: 50        # the reference has no cell that lies wholly within this band at the image edge (the challenge's field of interest; experiments/ctc/score.py)
+paths:
+  data: data/ctc
+  images: Fluo-N2DH-GOWT102
+  sequence: Fluo-N2DH-GOWT102c
+  reference: Fluo-N2DH-GOWT102
+  workspace: work/wells/Fluo-N2DH-GOWT102c
+  render_root: work/wells/Fluo-N2DH-GOWT102c/render
+tracker:
+  segmentation: Cellpose-SAM models/cpsam_ctc01, cellprob 0
+  linker: Trackastra general_2d
+  mode: greedy
+  why: 'the cells divide: the linker may make divisions'
+measured:
+  image_shape: [1024, 1024]
+  n_frames: 92
+  cell_area_px: {median: 2932, p5: 1376, p95: 5500}
+  diameter_px: 61.1
+  step_px: {median: 2.29, p90: 5.14, p99: 9.76}
+  frames_per_diameter: 26.67
+  cells_per_frame: 28.5
+  nn_px: 114.2
+  border_fraction: 0.561
+  tracks_with_parent: 6
+human:
+  cell_type: GFP-GOWT1 mouse stem cells (the nuclei are bright)
+  instrument: Leica TCS SP5, 5 min per frame
+  modality: fluorescence
+  shape_stable: true
+  debris: none
+  divides: true
+  priorities: centroid, identity and lineage; mask boundaries do not matter

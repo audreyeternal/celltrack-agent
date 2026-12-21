@@ -1,0 +1,35 @@
+# Dataset card (L1): facts about one sequence. 'measured' is written by harness.profile --write-card;
+# everything else a person fills in. Paths are relative to the project root.
+name: ComplexEye 08_C4 (original annotation)
+dataset: ComplexEye
+paths:
+  data: data/complexeye
+  images: 08_C4                   # raw frames: <data>/<images>/t###.tif
+  sequence: 08_C4z            # converted from 08_C4.zarr (scripts/data/zarr_to_ctc.py)
+  reference: 08_C4            # hand-corrected by curators
+  workspace: work/wells/08_C4z
+  render_root: work/wells/08_C4z/render
+tracker:
+  segmentation: the ComplexEye pipeline
+  linker: the ComplexEye pipeline
+  mode: none
+  why: 'the cells do not divide: the linker makes none'
+measured:
+  image_shape: [800, 1280]
+  n_frames: 444
+  cell_area_px: {median: 222, p5: 124, p95: 466}
+  diameter_px: 16.8
+  step_px: {median: 0.87, p90: 2.82, p99: 7.75}
+  frames_per_diameter: 19.4
+  cells_per_frame: 120.0
+  nn_px: 44.2
+  border_fraction: 0.301
+  tracks_with_parent: 0
+human:
+  cell_type: primary immune cells
+  instrument: ComplexEye array microscope
+  modality: brightfield
+  divides: false
+  shape_stable: false         # same cells and microscope as 04_G8
+  debris: occasional, static
+  priorities: centroid and identity only; mask boundaries do not matter

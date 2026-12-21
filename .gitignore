@@ -1,0 +1,45 @@
+# Secrets, caches, and editor state
+.env
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+.DS_Store
+dist/
+build/
+
+# Downloaded datasets, local workspaces, model checkpoints, and outputs
+/data/
+/work/
+/models/
+/output/
+
+# Logs and large binary files
+logs/
+*.log
+*.out
+*.err
+nohup.out
+*.tif
+*.tiff
+*.npy
+*.npz
+*.h5
+*.hdf5
+*.zarr/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.pkl
+*.parquet
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.mp4
+*.avi
+*.gif

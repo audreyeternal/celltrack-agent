@@ -1,0 +1,72 @@
+# Policy (L2): every tunable choice of the harness. Lengths are "<x> px" or "<x> d" (cell diameters from
+# the card), durations "<n> frames" or "<x> tau" (frames a cell needs to move one diameter).
+# Default policy for a new dataset: the choices first tuned on 04_G8 in pixels (policy 04_G8.yaml, removed 2026-11-08) in cell diameters
+# (same pixels on 04_G8, d = 12.7 px, within 2%). Durations stay in frames: windows have to cover how long a
+# segmentation error chain lasts, which does not scale with motion (on 08_C4, tau = 19 frames would have
+# made event windows 30-100 frames long). One exception: look-only context frames (prompt.context_*) are on
+# here, in tau, so the model sees whether two masks move together; on 04_G8 (tau = 3 frames) they are off
+# until a repeat run settles whether they help there.
+
+alarms:
+  queue: anchors_endpoint10.json # endpoint screen (scripts/screen/endpoint_detector.py anchors, experiments/archive/complexeye/screen_ep10.sh): every interior track end or start, classified by kind
+
+events:
+  rule: track                    # track | dist
+  dist: {t_gap: 2 frames, radius: 2.4 d, max_len: 12 frames}
+  track: {t_gap: 3 frames, touch: 2.0 d, close: 5 frames, close_pad: 2 frames, max_len: 16 frames}
+  window: {before: 2 frames, after: 5 frames, margin: 7.9 d, min_side: 15.7 d}
+
+chain:
+  max_cont: 2                    # local model: no $ cap, so bound continuation windows per side (terra never needed more)
+                                 # (stopped by max_cost, the progress check or the end of the movie)
+  max_views: 0                   # local model: single turn, no view_frame (prompts match the training data)
+  output_budget: 8192
+  max_cost: 0.15                 # $ per event before no more continuations are opened
+  overlap: 3 frames            # settled frames a continuation window repeats
+  extend: 6 frames             # new frames a continuation window adds
+  follow_missed: 24 frames       # a missed cell followed by its boxes alone (no tracker mask) for this long at most
+  track_stops_within: 3 frames   # a track stopping this soon after the window edge leaves the cell open
+  border: 1.6 d                  # ... unless it stops this close to the image edge
+  workers: 8
+
+prompt:
+  context_frames: 8              # view_frame reach recorded in the item metadata
+  short_tracks_are_fragments: true   # "a track of 1-2 frames is usually a fragment or debris"
+  context_reach: 2 tau           # look-only frames up to this far beyond each window edge, to show which masks move
+                                 # together over the time cells need to move apart (0 = none)
+  context_step: 1 tau            # their spacing
+  boxes: true                    # ask for boxes around cells whose outline is wrong (redrawn by harness.reseg)
+
+model:
+  name: qwen3.8-27b             # served by vLLM on this node (scripts/train/serve_qwen38.sh)
+  base_url: http://127.0.0.1:8011/v1
+  api_key_env: LOCAL_API_KEY    # any value; vLLM does not check it
+  extra_body: '{"chat_template_kwargs": {"enable_thinking": false}}'
+  temperature: 0.0                # greedy: the SFT model is deterministic-target trained; sampling at 0.7 lost 9-14 net errors per well
+  top_p: 0.8
+  answer_reserve: 2048
+  prices:                        # local serving: no $ cost; budgets in the harness become no-ops
+    qwen3.8-27b: [0.0, 0.0]
+
+compose:                         # answer chains put together on one graph (harness.evidence, harness.merge, scripts/run/compose.py)
+  match_iou: 0.6                 # a chain's label matches its best candidate mask only at this IoU or more
+  tracker_weight: 0.1            # the tracker's vote for its own masks and links; a chain's vote is 1 (+5% with context)
+  ilp_time_limit: 600            # seconds for HiGHS
+
+reseg:                           # cells answers drew boxes around, redrawn by SAM2 one frame at a time (harness.reseg; compose.py --reseg)
+  model: sam2.1_hiera_large      # checkpoint models/<model>.pt
+  redraw: span                   # span: every frame from a track's first box to its last (+ reach); made: only the
+                                 # masks answers made up there (divided, joined, moved, added)
+  anchors: true                  # frames where answers read the cell as right (unboxed) keep their masks
+  negatives: true                # and a negative point in every other cell lying mostly inside a box
+  reach: 0.5 tau                 # redraw this far beyond a track's first and last box
+  margin: 48 px                  # the crop SAM2 sees: each frame's box and this much around it
+  min_piece: 1.0                 # a redrawn cell keeps its pieces of at least this x its largest (1: the largest alone)
+
+apply:
+  missed_disk_radius: 0.55 d       # a missed cell gets a disk of this radius at its interpolated position
+  move_partial: bracketed        # move a partial mask only when the cell has own positions on both sides
+  motion_check: true             # reject a pure relabelling that makes trajectories rougher
+  hold_needs_review: true        # do not apply events that ended with a needs_review note
+  spurious_cell_size: 0.7 d        # a "not a cell" mask this big (equivalent diameter; half a cell's area) or more ...
+  spurious_cell_confidence: 0.95   # ... is removed only at this confidence (cell-sized removals were 0-31% right on 01_A1c/A2c)

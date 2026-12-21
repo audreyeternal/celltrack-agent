@@ -1,0 +1,33 @@
+# Superseded 2026-11-17 by cards/ctc/PhC-C2DH-U37301n.yaml: these cells do not divide (no division in either reference sequence), linked with Trackastra greedy_nodiv.
+# Dataset card (L1) of a Cell Tracking Challenge sequence (experiments/ctc/oracle.sh). 'measured' is harness.profile's on the
+# tracking under review: Cellpose-SAM fine-tuned (models/cpsam_ctc01) + Trackastra general_2d greedy (experiments/ctc/baseline.sh);
+# 'human' is experiments/ctc/human.yaml's entry of the dataset. The reference is Hang's annotation (data/ctc/<seq>_GT).
+name: CTC PhC-C2DH-U37301 (Cellpose-SAM + Trackastra greedy)
+dataset: CTC
+reference_border_px: 50        # the reference has no cell that lies wholly within this band at the image edge (the challenge's field of interest; experiments/ctc/score.py)
+paths:
+  data: data/ctc
+  images: PhC-C2DH-U37301
+  sequence: PhC-C2DH-U37301c
+  reference: PhC-C2DH-U37301
+  workspace: work/wells/PhC-C2DH-U37301c
+  render_root: work/wells/PhC-C2DH-U37301c/render
+measured:
+  image_shape: [520, 696]
+  n_frames: 115
+  cell_area_px: {median: 3198, p5: 668, p95: 9288}
+  diameter_px: 63.8
+  step_px: {median: 3.31, p90: 10.16, p99: 24.36}
+  frames_per_diameter: 19.25
+  cells_per_frame: 7.3
+  nn_px: 142.7
+  border_fraction: 0.941
+  tracks_with_parent: 8
+human:
+  cell_type: glioblastoma-astrocytoma U373 cells on a polyacrylamide substrate
+  instrument: Nikon, 15 min per frame
+  modality: phase contrast
+  shape_stable: false
+  debris: occasional
+  divides: true
+  priorities: centroid, identity and lineage; mask boundaries do not matter

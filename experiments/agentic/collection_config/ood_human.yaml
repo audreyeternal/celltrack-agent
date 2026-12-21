@@ -1,0 +1,130 @@
+# What a person states about each collection: the 'human' block of the cards experiments/archive/allsets_v2/full2.sh writes
+# (cards/allsets_v2/<seq>g.yaml). From Hang's dataset page, the collections' publications as far as the copy says
+# (hang_ctc_meta/page.json, movie_map.txt) and a look at the frames; nothing is read off the reference except 'divides',
+# which is the user's call per dataset (2026-11-17: Münster does not divide, the others do). 'division' says what a division
+# looks like where that is not the textbook picture (budding).
+# Keys under a collection that are themselves mappings (dnn, deepsea) are per subset: the card takes the entry whose key
+# the sequence name holds.
+dnn:                     # DynamicNuclearNet (Schwartz et al. 2023): crops of 584x600 px, some with blank padding
+  _default:
+    modality: fluorescence
+    shape_stable: true
+    debris: occasional; bright fragments
+    divides: true
+  HeLa:
+    cell_type: nuclei of HeLa-S3 cells (fluorescent nuclear marker)
+    instrument: microscope not stated, 6 min per frame
+  PC3:
+    cell_type: nuclei of PC-3 cells (fluorescent nuclear marker)
+    instrument: microscope not stated, 5 min per frame
+  3T3:
+    cell_type: nuclei of NIH-3T3 cells (fluorescent nuclear marker)
+    instrument: microscope not stated
+  RAW264:
+    cell_type: nuclei of RAW264.7 macrophages (fluorescent nuclear marker)
+    instrument: microscope not stated
+  journal_pcbi_1005177:
+    cell_type: nuclei of HEK293 cells (fluorescent nuclear marker)
+    instrument: microscope not stated
+deepsea:                 # DeepSea (Zargari et al. 2023)
+  _default:
+    modality: phase contrast
+    instrument: microscope not stated
+    shape_stable: false
+    debris: occasional
+    divides: true
+  MC2C12:
+    cell_type: mouse C2C12 myoblasts
+  MESC:
+    cell_type: mouse embryonic stem cells
+  3rd:
+    cell_type: mouse C2C12 myoblasts or embryonic stem cells (DeepSea's third set)
+yit:                     # YIT-Benchmark2
+  cell_type: budding yeast (Saccharomyces cerevisiae)
+  instrument: microscope not stated
+  modality: brightfield
+  shape_stable: true
+  debris: rare
+  divides: true
+  division: A division here is a bud appearing as a small new cell on the edge of its mother. The mother's track ends at that frame and two new ones start, the mother going on under a new id and the bud.
+btrack:                  # bTrack's CellX S. pombe test movie
+  cell_type: fission yeast (Schizosaccharomyces pombe)
+  instrument: microscope not stated
+  modality: brightfield
+  shape_stable: true
+  debris: rare
+  divides: true
+  division: A cell grows longer and splits across its middle into two shorter cells that stay end to end.
+dmso:                    # as experiments/archive/collections/human.yaml
+  cell_type: cells treated with DMSO (sparse; round or oval, a dark body inside a bright halo)
+  instrument: microscope not stated
+  modality: brightfield
+  shape_stable: true
+  debris: occasional
+  divides: true
+microb:
+  cell_type: K562 cells
+  instrument: microscope not stated
+  modality: brightfield
+  shape_stable: true
+  debris: occasional
+  divides: true
+muenster:                # as experiments/archive/collections/human.yaml, but these cells do not divide (the user, 2026-11-17)
+  cell_type: cells (crowded and touching; most round, some spread out with irregular outlines)
+  instrument: microscope not stated
+  modality: brightfield
+  shape_stable: false
+  debris: occasional
+  divides: false
+jens:
+  cell_type: cells (crowded)
+  instrument: microscope not stated
+  modality: brightfield
+  shape_stable: false
+  debris: occasional
+  divides: true
+moma:                    # Cell-TRACTR's mother-machine dataset (O'Connor and Dunlop; Zenodo 11237127), 5 min per frame
+  cell_type: rod-shaped Escherichia coli in one narrow growth channel of a mother machine (a single file of cells; the cell at the closed end stays, the ones at the open end are pushed out of the image)
+  instrument: microscope not stated, 5 min per frame
+  modality: phase contrast
+  shape_stable: true
+  debris: rare
+  divides: true
+  division: A rod grows longer and splits across its middle into two shorter rods that stay end to end in the channel. Some cells grow into long filaments before they split.
+vanvliet:                # van Vliet et al. 2018 (Zenodo 268921): E. coli microcolonies on agar pads
+  cell_type: rod-shaped Escherichia coli growing from one or two cells into a single-layer microcolony on an agar pad
+  instrument: microscope not stated
+  modality: phase contrast
+  shape_stable: true
+  debris: rare
+  divides: true
+  division: A rod grows longer and splits across its middle into two shorter rods that stay end to end.
+acdc:                    # Cell-ACDC's budding-yeast time-lapses (Padovani et al. 2022; Zenodo 6795124)
+  cell_type: budding yeast (Saccharomyces cerevisiae)
+  instrument: microscope not stated
+  modality: phase contrast
+  shape_stable: true
+  debris: rare
+  divides: true
+  division: A division here is a bud appearing as a small new cell on the edge of its mother. The mother's track ends at that frame and two new ones start, the mother going on under a new id and the bud.
+ctmc:                    # CTMC-v1 (Anjum and Gurari 2020); the cell line is taken from the sequence name (card.py)
+  _default:
+    instrument: microscope and frame interval not stated; 400 x 320 px frames of a compressed video
+    modality: differential interference contrast (DIC)
+    shape_stable: false
+    debris: occasional
+    divides: true
+  3T3: {cell_type: "albino Swiss mouse embryo cells (3T3), adherent and spread out"}
+  A-10: {cell_type: "embryonic rat thoracic aorta medial layer cells (A-10), adherent and spread out"}
+  A-549: {cell_type: "human lung carcinoma cells (A-549), adherent and spread out"}
+  APM: {cell_type: "African water mongoose skin cells (APM), adherent and spread out"}
+  BPAE: {cell_type: "bovine pulmonary artery cells (BPAE), adherent and spread out"}
+  CRE-BAG2: {cell_type: "Moloney murine leukemia virus transfected cells (CRE-BAG2), adherent and spread out"}
+  CV-1: {cell_type: "normal African green monkey kidney cells (CV-1), adherent and spread out"}
+  LLC-MK2: {cell_type: "rhesus monkey kidney cells (LLC-MK2), adherent and spread out"}
+  MDBK: {cell_type: "Madin-Darby bovine kidney cells (MDBK), adherent and spread out"}
+  MDOK: {cell_type: "Madin-Darby ovine kidney cells (MDOK), adherent and spread out"}
+  OK: {cell_type: "opossum kidney cortex proximal tubule cells (OK), adherent and spread out"}
+  PL1Ut: {cell_type: "raccoon uterus cells (PL1Ut), adherent and spread out"}
+  RK-13: {cell_type: "normal rabbit kidney cells (RK-13), adherent and spread out"}
+  U2O-S: {cell_type: "human bone osteosarcoma cells (U2O-S), adherent and spread out"}

@@ -1,0 +1,33 @@
+# Superseded 2026-11-17 by cards/ctc/Fluo-C2DL-MSC01n.yaml: these cells do not divide (no division in either reference sequence), linked with Trackastra greedy_nodiv.
+# Dataset card (L1) of a Cell Tracking Challenge sequence (experiments/ctc/oracle.sh). 'measured' is harness.profile's on the
+# tracking under review: Cellpose-SAM fine-tuned (models/cpsam_ctc01) + Trackastra general_2d greedy (experiments/ctc/baseline.sh);
+# 'human' is experiments/ctc/human.yaml's entry of the dataset. The reference is Hang's annotation (data/ctc/<seq>_GT).
+name: CTC Fluo-C2DL-MSC01 (Cellpose-SAM + Trackastra greedy)
+dataset: CTC
+reference_border_px: 50        # the reference has no cell that lies wholly within this band at the image edge (the challenge's field of interest; experiments/ctc/score.py)
+paths:
+  data: data/ctc
+  images: Fluo-C2DL-MSC01
+  sequence: Fluo-C2DL-MSC01c
+  reference: Fluo-C2DL-MSC01
+  workspace: work/wells/Fluo-C2DL-MSC01c
+  render_root: work/wells/Fluo-C2DL-MSC01c/render
+measured:
+  image_shape: [832, 992]
+  n_frames: 48
+  cell_area_px: {median: 3032, p5: 658, p95: 8081}
+  diameter_px: 62.1
+  step_px: {median: 8.67, p90: 28.9, p99: 70.15}
+  frames_per_diameter: 7.16
+  cells_per_frame: 8.9
+  nn_px: 171.4
+  border_fraction: 0.877
+  tracks_with_parent: 6
+human:
+  cell_type: rat mesenchymal stem cells on a flat polyacrylamide substrate
+  instrument: PerkinElmer UltraVIEW ERS, 20-30 min per frame
+  modality: fluorescence
+  shape_stable: false
+  debris: none
+  divides: true
+  priorities: centroid, identity and lineage; mask boundaries do not matter

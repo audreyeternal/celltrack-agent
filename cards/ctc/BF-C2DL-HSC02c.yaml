@@ -1,0 +1,38 @@
+# Dataset card (L1) of a Cell Tracking Challenge sequence (experiments/ctc/oracle.sh). 'measured' is harness.profile's on the
+# tracking under review: Cellpose-SAM fine-tuned (models/cpsam_ctc01) + Trackastra general_2d greedy (experiments/ctc/baseline.sh);
+# 'human' is experiments/ctc/human.yaml's entry of the dataset. The reference is Hang's annotation (data/ctc/<seq>_GT).
+name: CTC BF-C2DL-HSC02 (Cellpose-SAM + Trackastra greedy)
+dataset: CTC
+reference_border_px: 25        # the reference has no cell that lies wholly within this band at the image edge (the challenge's field of interest; experiments/ctc/score.py)
+paths:
+  data: data/ctc
+  images: BF-C2DL-HSC02
+  sequence: BF-C2DL-HSC02c
+  reference: BF-C2DL-HSC02
+  workspace: work/wells/BF-C2DL-HSC02c
+  render_root: work/wells/BF-C2DL-HSC02c/render
+tracker:
+  segmentation: Cellpose-SAM models/cpsam_ctc01, cellprob 0
+  linker: Trackastra general_2d
+  mode: greedy
+  why: 'the cells divide: the linker may make divisions'
+measured:
+  image_shape: [1010, 1010]
+  n_frames: 1764
+  cell_area_px: {median: 288, p5: 215, p95: 554}
+  diameter_px: 19.1
+  step_px: {median: 3.4, p90: 7.25, p99: 11.72}
+  frames_per_diameter: 5.63
+  cells_per_frame: 38.7
+  nn_px: 18.3
+  border_fraction: 0.024
+  tracks_with_parent: 898
+human:
+  cell_type: mouse hematopoietic stem cells in hydrogel microwells
+  instrument: Zeiss PALM/AxioObserver Z1, 5 min per frame
+  modality: brightfield
+  shape_stable: true
+  debris: occasional; the microwell's rim and dead cells
+  division: A cell about to divide is round like the others; the two daughters are smaller, lie side by side and touch for many frames.
+  divides: true
+  priorities: centroid, identity and lineage; mask boundaries do not matter

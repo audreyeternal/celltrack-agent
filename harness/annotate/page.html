@@ -1,0 +1,792 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trajectory annotator</title>
+<style>
+:root {
+  --bg: #17191d; --panel: #1f2227; --panel2: #262a30; --line: #343941; --text: #d9dde3; --dim: #8b929c;
+  --accent: #5aa9ff; --cyan: #00dcff; --amber: #ffbe00; --magenta: #ff3cff; --ok: #43d17a; --bad: #ff6b5e;
+  --mono: ui-monospace, "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden; }
+button { font: inherit; color: var(--text); background: var(--panel2); border: 1px solid var(--line); border-radius: 6px;
+  padding: 4px 10px; cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button.primary { background: #2c5a8f; border-color: #3f78b8; }
+textarea, input[type=text], select { font: inherit; color: var(--text); background: #14161a; border: 1px solid var(--line);
+  border-radius: 6px; padding: 6px 8px; }
+textarea:focus, input:focus { outline: none; border-color: var(--accent); }
+kbd { font: 12px var(--mono); background: #2d3239; border: 1px solid #424852; border-bottom-width: 2px; border-radius: 4px;
+  padding: 0 5px; color: #e8ebef; }
+#app { display: grid; height: 100vh; grid-template-rows: 44px 1fr 30px; grid-template-columns: 390px 1fr 410px;
+  grid-template-areas: "top top top" "left view right" "foot foot foot"; }
+#top { grid-area: top; display: flex; align-items: center; gap: 10px; padding: 0 12px; background: var(--panel);
+  border-bottom: 1px solid var(--line); }
+#top .title { font-weight: 600; }
+#top select { max-width: 380px; }
+#top .sp { flex: 1; }
+#timer { font: 13px var(--mono); color: var(--dim); }
+#left, #right { background: var(--panel); overflow: hidden; display: flex; flex-direction: column; min-height: 0; }
+#left { grid-area: left; border-right: 1px solid var(--line); }
+#right { grid-area: right; border-left: 1px solid var(--line); }
+#view { grid-area: view; display: flex; flex-direction: column; align-items: center; min-width: 0; min-height: 0; padding: 8px; }
+#foot { grid-area: foot; display: flex; align-items: center; gap: 14px; padding: 0 12px; background: var(--panel);
+  border-top: 1px solid var(--line); color: var(--dim); font-size: 12.5px; white-space: nowrap; overflow: hidden; }
+#mode { color: var(--text); font-weight: 600; min-width: 110px; }
+.sec { padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.sec h3 { margin: 0 0 6px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); font-weight: 600; }
+.scroll { overflow-y: auto; min-height: 0; }
+#info .flag { font-size: 13px; }
+#info .flag b { color: var(--cyan); }
+#info .facts { color: var(--dim); font-size: 12.5px; margin-top: 4px; }
+#canvasWrap { position: relative; flex: 1; min-height: 0; width: 100%; display: flex; justify-content: center; align-items: flex-start; }
+canvas#main { display: block; border-radius: 4px; background: #000; cursor: crosshair; }
+#evbanner { position: absolute; top: 6px; left: 50%; transform: translateX(-50%); background: #2b2f36e8; border: 1px solid var(--line);
+  padding: 3px 10px; border-radius: 6px; font-size: 12.5px; display: none; }
+#strip { width: 100%; height: 46px; margin-top: 8px; display: flex; align-items: flex-end; gap: 2px; padding: 0 2px; user-select: none; }
+.tick { flex: 1; min-width: 3px; border-radius: 2px 2px 0 0; cursor: pointer; position: relative; background: #2a2e34; height: 10px; }
+.tick.window { background: #4b5563; height: 30px; }
+.tick.context { background: #3b4350; height: 22px; }
+.tick.look { background: #57476b; height: 22px; }
+.tick.cur { outline: 2px solid var(--accent); outline-offset: 1px; }
+.gap { flex: 0 0 16px; color: var(--dim); text-align: center; align-self: center; font-size: 12px; }
+.tick .lb { position: absolute; bottom: -15px; left: 50%; transform: translateX(-50%); font: 10px var(--mono); color: var(--dim); }
+.tick.call::after { content: ""; position: absolute; top: -6px; left: 50%; transform: translateX(-50%); width: 4px; height: 4px; border-radius: 50%; background: var(--magenta); }
+#stripLbl { height: 16px; }
+/* answer grid */
+#grid { font: 13px var(--mono); }
+#grid table { border-collapse: separate; border-spacing: 2px; }
+#grid th { font-weight: 500; color: var(--dim); font-size: 11px; padding: 0 2px; }
+#grid th.cur { color: var(--accent); }
+#grid td.tok { min-width: 30px; padding: 2px 4px; text-align: center; border-radius: 4px; background: #2a2e35; cursor: pointer; }
+#grid td.tok.cur { box-shadow: inset 0 0 0 1.5px var(--accent); }
+#grid td.tok.dash { color: #5f6670; }
+#grid td.tok.miss { color: #ffd166; }
+#grid td.tok.has-ol { text-decoration: underline; text-decoration-color: var(--magenta); text-underline-offset: 3px; }
+#grid tr.row.sel td.idx { background: var(--accent); color: #0b1220; }
+#grid td.idx { width: 20px; text-align: center; border-radius: 4px; cursor: pointer; font-weight: 700; }
+.rowmeta { display: flex; gap: 6px; align-items: center; margin: 2px 0 8px 24px; }
+.rowmeta input { flex: 1; padding: 3px 6px; font-size: 12.5px; }
+.conf { display: inline-flex; border: 1px solid var(--line); border-radius: 5px; overflow: hidden; }
+.conf span { padding: 1px 6px; font: 11.5px var(--mono); cursor: pointer; color: var(--dim); }
+.conf span.on { background: #3a4452; color: var(--text); }
+.x { color: var(--dim); cursor: pointer; padding: 0 4px; }
+.x:hover { color: var(--bad); }
+#spur span.chip { display: inline-block; font: 12px var(--mono); background: #3a2326; border: 1px solid #6b3138; border-radius: 4px; padding: 0 6px; margin: 2px 4px 2px 0; }
+#reason { width: 100%; height: 52px; resize: vertical; }
+.empty { color: var(--dim); font-size: 12.5px; }
+/* evidence log */
+#log .ev { margin-bottom: 10px; }
+#log .th { font-size: 13px; color: #c7cdd6; border-left: 2px solid #4b5563; padding: 2px 0 2px 8px; margin-bottom: 4px; white-space: pre-wrap; }
+#log .th.none { color: #6b727c; font-style: italic; }
+#log .call { background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; }
+#log .call.retracted { opacity: .45; text-decoration: line-through; }
+#log .call .hd { font: 12.5px var(--mono); color: var(--magenta); display: flex; justify-content: space-between; gap: 6px; }
+#log .call .cap { font-size: 12.5px; color: var(--dim); margin-top: 2px; }
+#log .call img { display: block; max-width: 100%; max-height: 170px; margin: 4px auto 0; border-radius: 4px; cursor: zoom-in; }
+#log .call.active { border-color: var(--accent); }
+#thinkBox { padding: 10px 12px; border-top: 1px solid var(--line); }
+#think { width: 100%; height: 92px; resize: vertical; }
+#thinkBox .hint { color: var(--dim); font-size: 12px; margin-top: 3px; }
+/* overlays */
+.modal { position: fixed; inset: 0; background: #000a; display: none; align-items: center; justify-content: center; z-index: 10; }
+.modal .box { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; max-width: 900px;
+  max-height: 85vh; overflow: auto; width: 92vw; }
+.modal pre { white-space: pre-wrap; font: 12.5px var(--mono); color: #c9ced6; }
+#help table td { padding: 2px 10px 2px 0; vertical-align: top; }
+#help h4 { margin: 12px 0 4px; color: var(--dim); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
+#toast { position: fixed; bottom: 42px; left: 50%; transform: translateX(-50%); background: #2b3038; border: 1px solid var(--line);
+  padding: 7px 14px; border-radius: 8px; display: none; z-index: 20; max-width: 70vw; }
+#toast.err { border-color: var(--bad); }
+#busy { position: absolute; top: 10px; right: 14px; color: var(--magenta); font-size: 12.5px; display: none; }
+#reveal { display: none; }
+#reveal .rw { font-size: 26px; font-weight: 700; }
+#reveal .good { color: var(--ok); } #reveal .badc { color: var(--bad); }
+#reveal ul { margin: 4px 0; padding-left: 18px; font: 12.5px var(--mono); }
+#breakNote { display: none; color: #ffd166; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top">
+    <span class="title">Trajectory annotator</span>
+    <button id="prevBtn" title="previous window">◀</button>
+    <select id="queueSel"></select>
+    <button id="nextBtn" title="next window">▶</button>
+    <span class="sp"></span>
+    <span id="breakNote">45 min without a break — rest your eyes for a minute</span>
+    <span id="timer">0:00</span>
+    <button id="promptBtn">Prompt</button>
+    <button id="skipBtn" title="mark the window as unusable">Skip</button>
+    <button id="helpBtn">Keys <kbd>?</kbd></button>
+    <button id="submitBtn" class="primary">Submit <kbd>Ctrl</kbd>+<kbd>Enter</kbd></button>
+  </div>
+
+  <div id="left">
+    <div class="sec" id="info"></div>
+    <div class="sec scroll" style="flex:1">
+      <h3>Answer: cells <span style="text-transform:none;letter-spacing:0">(<kbd>N</kbd> new from the hovered mask)</span></h3>
+      <div id="grid"></div>
+      <h3 style="margin-top:12px">Not a cell (spurious) <span style="text-transform:none;letter-spacing:0">(<kbd>X</kbd> on a mask)</span></h3>
+      <div id="spur"></div>
+      <h3 style="margin-top:12px">Reason (short, optional)</h3>
+      <textarea id="reason" placeholder="one or two sentences on the window as a whole"></textarea>
+    </div>
+    <div class="sec scroll" id="reveal"></div>
+  </div>
+
+  <div id="view">
+    <div id="canvasWrap"><canvas id="main"></canvas><div id="evbanner"></div><div id="busy">running…</div></div>
+    <div id="strip"></div><div id="stripLbl"></div>
+  </div>
+
+  <div id="right">
+    <div class="sec"><h3>Evidence (tool calls)</h3><div class="empty" id="callCount"></div></div>
+    <div class="sec scroll" id="log" style="flex:1"></div>
+    <div id="thinkBox">
+      <textarea id="think" placeholder="What do you see, what do you want to check next, and why? Attached to your next tool call (or to the answer). Write in English."></textarea>
+      <div class="hint"><kbd>Tab</kbd> type here · <kbd>Esc</kbd> back to the image</div>
+    </div>
+  </div>
+
+  <div id="foot"><span id="mode">FRAMES</span><span id="keys"></span></div>
+</div>
+
+<div class="modal" id="promptModal"><div class="box"><pre id="promptText"></pre><button onclick="hide('promptModal')">Close</button></div></div>
+<div class="modal" id="confirmModal"><div class="box" id="confirmBox"></div></div>
+<div class="modal" id="help"><div class="box">
+  <b>Every image the model would not see without a tool costs a tool call.</b> Frames of the window and the look-only
+  frames are free (they are in the prompt). The reference stays hidden until you submit.
+  <h4>Frames</h4><table>
+  <tr><td><kbd>A</kbd> <kbd>D</kbd> / <kbd>←</kbd> <kbd>→</kbd> / wheel</td><td>previous / next frame of the prompt (and frames you looked at)</td></tr>
+  <tr><td><kbd>Shift</kbd>+<kbd>A</kbd> <kbd>D</kbd></td><td>one frame earlier / later in time; an unseen frame is fetched with <b>look()</b> (a tool call)</td></tr>
+  <tr><td>click a short tick</td><td>look() at that frame</td></tr>
+  <tr><td><kbd>Space</kbd> (hold)</td><td>hide your overlays</td></tr>
+  <tr><td><kbd>E</kbd></td><td>show the last tool image / back to frames</td></tr></table>
+  <h4>Tools (each run is a tool call)</h4><table>
+  <tr><td><kbd>Z</kbd> drag (click = small box)</td><td>zoom(): raw pixels at the microscope's resolution; hold <kbd>Shift</kbd> on release to keep outlines</td></tr>
+  <tr><td><kbd>T</kbd> on a mask</td><td>track(): where that track starts and ends, and what starts or ends next to it</td></tr>
+  <tr><td><kbd>S</kbd> drag a box</td><td>segment(): SAM2. Then left click = point on the cell, right click = point not on the cell (each re-runs). <kbd>Enter</kbd> accept into the selected cell</td></tr>
+  <tr><td><kbd>G</kbd> click corners</td><td>outline(): draw a polygon; <kbd>Backspace</kbd> drops the last corner, <kbd>Enter</kbd> closes it</td></tr>
+  <tr><td><kbd>F</kbd></td><td>snap the selected cell's outline in this frame to the reference mask it overlaps most (recorded as such)</td></tr></table>
+  <h4>Answer</h4><table>
+  <tr><td><kbd>N</kbd></td><td>new cell row, tokens filled from the hovered mask's track</td></tr>
+  <tr><td><kbd>1</kbd>…<kbd>9</kbd></td><td>select a cell row</td></tr>
+  <tr><td>click a mask</td><td>this frame's token of the selected cell = that letter; <kbd>Shift</kbd>+click adds it as a fragment (A+B)</td></tr>
+  <tr><td><kbd>P</kbd></td><td>toggle partial (A*)</td></tr>
+  <tr><td><kbd>Q</kbd></td><td>missed (?) — then drag its box</td></tr>
+  <tr><td><kbd>-</kbd> / <kbd>Backspace</kbd></td><td>not in the region (-)</td></tr>
+  <tr><td><kbd>B</kbd> drag</td><td>box of the selected cell in this frame (no tool call); <kbd>Del</kbd> removes its box and outline here</td></tr>
+  <tr><td><kbd>X</kbd> / <kbd>Shift</kbd>+<kbd>X</kbd></td><td>hovered mask is not a cell, in this frame / in every window frame</td></tr>
+  <tr><td><kbd>C</kbd></td><td>cycle the selected cell's confidence</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd></td><td>undo an answer edit (tool calls are retracted with ✕ in the log)</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>Backspace</kbd></td><td>delete the selected cell row</td></tr>
+  <tr><td>double-click a token</td><td>type it by hand</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>Enter</kbd></td><td>submit, then see the reference; <kbd>R</kbd> toggles its outlines, <kbd>Enter</kbd> next window</td></tr></table>
+  <p><button onclick="hide('help')">Close</button></p>
+</div></div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+const P = 768, HDR = 58;
+const ROWC = ["#5aa9ff", "#43d17a", "#b18cff", "#ff7a6b", "#d7e36a", "#f4f4f4", "#7fd4c1", "#ffa94d", "#9fb4ff"];
+const CONFS = [0.5, 0.7, 0.9, 0.97];
+const $ = id => document.getElementById(id);
+let Q = [], I = null, S = null, frames = [], cur = 0, mode = "idle", hover = 0, sel = -1;
+let drag = null, sam = null, poly = [], evCall = null, undoStack = [], showRef = true, hideOv = false;
+let lastInput = Date.now(), sessionStart = Date.now(), saveTimer = null, busy = false;
+const imgCache = {}, labCache = {}, refCache = {};
+
+// ---------- helpers ----------
+const key = o => (o >= 0 ? "+" : "") + o;
+const fmt = o => "t" + key(o);
+function toast(msg, err) { const t = $("toast"); t.textContent = msg; t.className = err ? "err" : ""; t.style.display = "block";
+  clearTimeout(t._h); t._h = setTimeout(() => t.style.display = "none", err ? 4500 : 2200); }
+function show(id) { $(id).style.display = "flex"; }
+function hide(id) { $(id).style.display = "none"; }
+async function api(path, body) {
+  const r = await fetch(path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {});
+  const j = await r.json();
+  if (j && j.error) throw new Error(j.error);
+  return j;
+}
+function loadImg(url) {
+  if (!imgCache[url]) imgCache[url] = new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = url; });
+  return imgCache[url];
+}
+async function labels(off) {
+  const k = I.i + ":" + off;
+  if (!labCache[k]) labCache[k] = loadImg(`/api/labels/${I.i}/${off}`).then(im => {
+    const c = document.createElement("canvas"); c.width = P; c.height = P;
+    const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(im, 0, 0);
+    const d = x.getImageData(0, 0, P, P).data, out = new Uint8Array(P * P);
+    for (let i = 0; i < out.length; i++) out[i] = d[4 * i];
+    return out;
+  });
+  return labCache[k];
+}
+const open = () => S && S.status === "open";
+const winOffs = () => I.window;
+const inWindow = o => I.window.includes(o);
+const letterOf = idx => idx ? I.letters[idx - 1] : null;
+
+// ---------- frames ----------
+function rebuildFrames() {
+  const keep = frames[cur] ? frames[cur].off : 0;
+  frames = I.shown.map(s => ({ off: s.off, kind: s.kind, img: s.img }));
+  for (const c of S.calls) if (c.name === "look" && !c.retracted && c.image) {
+    const off = c.args.offset;
+    if (!frames.some(f => f.off === off)) frames.push({ off, kind: "look", img: "/api/" + c.image });
+  }
+  frames.sort((a, b) => a.off - b.off);
+  const k = frames.findIndex(f => f.off === keep);
+  cur = k >= 0 ? k : frames.findIndex(f => f.off === 0);
+  if (cur < 0) cur = 0;
+}
+function goto(k) {
+  if (k < 0 || k >= frames.length) return;
+  if (k !== cur) { cur = k; sam = null; poly = []; drag = null; if (mode === "sam" || mode === "poly") setMode("idle"); }
+  evCall = null;
+  S.views.push([Math.round((Date.now()) / 1000), frames[cur].off]);
+  if (S.views.length > 3000) S.views.shift();
+  labels(frames[cur].off).then(() => draw());
+  draw(); renderStrip(); renderGrid(); scheduleSave();
+  // prefetch neighbours
+  for (const j of [cur - 1, cur + 1]) if (frames[j]) { loadImg(frames[j].img); labels(frames[j].off); }
+}
+async function stepTime(d) {
+  const off = frames[cur].off + d;
+  const k = frames.findIndex(f => f.off === off);
+  if (k >= 0) return goto(k);
+  if (busy) return;
+  if (off < I.look[0] || off > I.look[1]) return toast(`${fmt(off)} is beyond look()'s reach (${fmt(I.look[0])}..${fmt(I.look[1])})`, true);
+  await callTool("look", { offset: off });
+}
+
+// ---------- drawing ----------
+const cv = $("main"), ctx = cv.getContext("2d");
+let scale = 1, cw = P, ch = P + HDR, ovCanvas = document.createElement("canvas"), ovKey = "";
+ovCanvas.width = P; ovCanvas.height = P;
+function fit() {
+  const w = $("canvasWrap"), dpr = window.devicePixelRatio || 1;
+  const img = evImg();
+  const nw = img ? img.naturalWidth : P, nh = img ? img.naturalHeight : P + HDR;
+  scale = Math.min(w.clientWidth / nw, w.clientHeight / nh);
+  cw = Math.round(nw * scale); ch = Math.round(nh * scale);
+  cv.style.width = cw + "px"; cv.style.height = ch + "px";
+  cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+let evImgEl = null;
+function evImg() { return evCall !== null ? evImgEl : null; }
+function rowsAt(off) {
+  const k = I.window.indexOf(off);
+  return S.answer.cells.map((c, r) => ({ c, r, tok: k >= 0 ? c.masks.split(" ")[k] : null }));
+}
+function overlayColours(off) {
+  const lut = new Uint8ClampedArray(256 * 4);
+  const set = (idx, hex, a) => { const n = parseInt(hex.slice(1), 16); lut.set([n >> 16, (n >> 8) & 255, n & 255, a], idx * 4); };
+  for (const { c, r, tok } of rowsAt(off)) {
+    if (!tok || tok === "-" || tok === "?") continue;
+    for (const L of tok.replace("*", "").split("+")) { const idx = I.letters.indexOf(L) + 1; if (idx) set(idx, ROWC[r % ROWC.length], r === sel ? 120 : 70); }
+  }
+  for (const s of S.answer.spurious) if (s.frames.includes(off)) { const idx = I.letters.indexOf(s.mask) + 1; if (idx) set(idx, "#ff3b3b", 110); }
+  if (hover) { const a = lut[hover * 4 + 3]; if (a) lut[hover * 4 + 3] = Math.min(255, a + 60); else set(hover, "#ffffff", 55); }
+  return lut;
+}
+async function draw() {
+  if (!I) return;
+  if (evCall !== null) {
+    const c = S.calls[evCall];
+    evImgEl = await loadImg("/api/" + c.image);
+    if (evCall === null) return draw();
+    fit(); ctx.clearRect(0, 0, cw, ch);
+    ctx.imageSmoothingEnabled = true; ctx.drawImage(evImgEl, 0, 0, cw, ch);
+    $("evbanner").style.display = "block";
+    $("evbanner").innerHTML = `tool image #${c.n}: ${c.name}(${fmtArgs(c)}) · <kbd>E</kbd>/<kbd>Esc</kbd> back to frames`;
+    return;
+  }
+  $("evbanner").style.display = "none";
+  const f = frames[cur]; if (!f) return;
+  const im = await loadImg(f.img);
+  if (frames[cur] !== f || evCall !== null) return;
+  fit();
+  ctx.clearRect(0, 0, cw, ch);
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(im, 0, 0, cw, ch);
+  const s = scale, Y = HDR * s;
+  if (hideOv) return;
+  // reference outlines (after submit)
+  if (S.status === "submitted" && showRef) {
+    const rk = I.i + ":" + f.off;
+    if (!refCache[rk]) refCache[rk] = loadImg(`/api/ref/${I.i}/${f.off}`);
+    try { ctx.drawImage(await refCache[rk], 0, Y, P * s, P * s); } catch (e) {}
+  }
+  // mask fills
+  const lab = await labels(f.off).catch(() => null);
+  if (lab) {
+    const lut = overlayColours(f.off), k = f.off + "|" + Array.from(lut).join(",");
+    if (k !== ovKey) {
+      const x = ovCanvas.getContext("2d"), d = x.createImageData(P, P);
+      for (let i = 0; i < lab.length; i++) { const v = lab[i]; if (v && lut[v * 4 + 3]) { d.data[4 * i] = lut[v * 4]; d.data[4 * i + 1] = lut[v * 4 + 1]; d.data[4 * i + 2] = lut[v * 4 + 2]; d.data[4 * i + 3] = lut[v * 4 + 3]; } }
+      x.putImageData(d, 0, 0); ovKey = k;
+    }
+    ctx.imageSmoothingEnabled = false; ctx.drawImage(ovCanvas, 0, Y, P * s, P * s); ctx.imageSmoothingEnabled = true;
+  }
+  const px = v => v * P * s;
+  // boxes and outlines of the answer's cells
+  S.answer.cells.forEach((c, r) => {
+    const col = ROWC[r % ROWC.length], kk = key(f.off);
+    ctx.lineWidth = r === sel ? 2.5 : 1.5;
+    if (c.boxes && c.boxes[kk]) { const [x0, y0, x1, y1] = c.boxes[kk]; ctx.setLineDash([6, 4]); ctx.strokeStyle = col;
+      ctx.strokeRect(px(x0), Y + px(y0), px(x1 - x0), px(y1 - y0)); ctx.setLineDash([]); }
+    if (c.outlines && c.outlines[kk]) { ctx.strokeStyle = col; pathPoly(c.outlines[kk].points, s, Y); ctx.stroke(); }
+  });
+  // pending SAM2 result
+  if (sam && sam.off === f.off) {
+    if (sam.outline && sam.outline.length) { ctx.lineWidth = 2; ctx.strokeStyle = "#ff3cff"; pathPoly(sam.outline, s, Y); ctx.stroke(); }
+    if (sam.box) { const [x0, y0, x1, y1] = sam.box; ctx.lineWidth = 1; ctx.strokeStyle = "#eee"; ctx.strokeRect(px(x0), Y + px(y0), px(x1 - x0), px(y1 - y0)); }
+    for (const [x, y] of sam.pos) marker(px(x), Y + px(y), "#5be65b", "+");
+    for (const [x, y] of sam.neg) marker(px(x), Y + px(y), "#ff5050", "x");
+  }
+  // polygon in progress
+  if (mode === "poly" && poly.length) {
+    ctx.lineWidth = 1.5; ctx.strokeStyle = "#fff"; ctx.beginPath();
+    poly.forEach(([x, y], i) => i ? ctx.lineTo(px(x), Y + px(y)) : ctx.moveTo(px(x), Y + px(y)));
+    if (mouse) ctx.lineTo(px(mouse[0]), Y + px(mouse[1]));
+    ctx.stroke();
+    for (const [x, y] of poly) { ctx.fillStyle = "#fff"; ctx.fillRect(px(x) - 2.5, Y + px(y) - 2.5, 5, 5); }
+  }
+  // drag rectangle
+  if (drag) { const [x0, y0, x1, y1] = normBox(drag); ctx.lineWidth = 1.5;
+    ctx.strokeStyle = mode === "zoom" ? "#5aa9ff" : mode === "sam" ? "#ff3cff" : "#fff"; ctx.setLineDash([5, 3]);
+    ctx.strokeRect(px(x0), Y + px(y0), px(x1 - x0), px(y1 - y0)); ctx.setLineDash([]); }
+}
+function pathPoly(pts, s, Y) { ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x * P * s, Y + y * P * s) : ctx.moveTo(x * P * s, Y + y * P * s)); ctx.closePath(); }
+function marker(x, y, col, kind) {
+  ctx.lineWidth = 4; ctx.strokeStyle = "#000"; drawMark(x, y, kind); ctx.stroke();
+  ctx.lineWidth = 2; ctx.strokeStyle = col; drawMark(x, y, kind); ctx.stroke();
+}
+function drawMark(x, y, kind) { ctx.beginPath(); const r = 6;
+  if (kind === "+") { ctx.moveTo(x - r, y); ctx.lineTo(x + r, y); ctx.moveTo(x, y - r); ctx.lineTo(x, y + r); }
+  else { ctx.moveTo(x - r, y - r); ctx.lineTo(x + r, y + r); ctx.moveTo(x + r, y - r); ctx.lineTo(x - r, y + r); } }
+const normBox = d => [Math.min(d[0], d[2]), Math.min(d[1], d[3]), Math.max(d[0], d[2]), Math.max(d[1], d[3])].map(v => Math.max(0, Math.min(1, v)));
+const r4 = v => Math.round(v * 10000) / 10000;
+
+// ---------- mouse ----------
+let mouse = null;
+function toPanel(ev) { const b = cv.getBoundingClientRect(); return [(ev.clientX - b.left) / (P * scale), (ev.clientY - b.top - HDR * scale) / (P * scale)]; }
+cv.addEventListener("mousemove", async ev => {
+  lastInput = Date.now();
+  if (evCall !== null) return;
+  mouse = toPanel(ev);
+  if (drag) { drag[2] = mouse[0]; drag[3] = mouse[1]; return draw(); }
+  const lab = await labels(frames[cur].off).catch(() => null);
+  let h = 0;
+  if (lab && mouse[0] >= 0 && mouse[0] < 1 && mouse[1] >= 0 && mouse[1] < 1) h = lab[Math.floor(mouse[1] * P) * P + Math.floor(mouse[0] * P)];
+  if (h !== hover) { hover = h; renderFoot(); }
+  draw();
+});
+cv.addEventListener("mouseleave", () => { mouse = null; if (hover) { hover = 0; draw(); renderFoot(); } });
+cv.addEventListener("contextmenu", ev => ev.preventDefault());
+cv.addEventListener("mousedown", ev => {
+  if (evCall !== null || !open()) return;
+  const p = toPanel(ev);
+  if (mode === "zoom" || mode === "box" || (mode === "sam" && (!sam || ev.shiftKey))) { drag = [p[0], p[1], p[0], p[1]]; ev.preventDefault(); }
+});
+cv.addEventListener("mouseup", async ev => {
+  if (evCall !== null) return;
+  const p = toPanel(ev);
+  if (drag) {
+    const d = drag; drag = null;
+    let b = normBox(d);
+    const tiny = (b[2] - b[0]) < 0.015 && (b[3] - b[1]) < 0.015;
+    if (mode === "zoom") {
+      if (tiny) b = [p[0] - 0.15, p[1] - 0.15, p[0] + 0.15, p[1] + 0.15].map(v => Math.max(0, Math.min(1, v)));
+      setMode("idle");
+      return callTool("zoom", { offset: frames[cur].off, box: b.map(r4), outlines: ev.shiftKey }, true);
+    }
+    if (tiny) { draw(); return toast("drag a box", true); }
+    if (mode === "box") { setBox(b.map(r4)); setMode("idle"); return; }
+    if (mode === "sam") { sam = { off: frames[cur].off, box: b.map(r4), pos: [], neg: [], outline: null, n: null }; return runSam(); }
+  }
+  if (!open()) return;
+  if (mode === "sam" && sam && sam.off === frames[cur].off) {
+    (ev.button === 2 ? sam.neg : sam.pos).push([r4(p[0]), r4(p[1])]);
+    return runSam();
+  }
+  if (mode === "poly") { poly.push([r4(p[0]), r4(p[1])]); return draw(); }
+  if (mode === "idle" && ev.button === 0 && hover && sel >= 0) setToken(letterOf(hover), ev.shiftKey);
+});
+let wheelT = 0;
+cv.addEventListener("wheel", ev => { ev.preventDefault(); const n = Date.now(); if (n - wheelT < 70) return; wheelT = n;
+  if (evCall !== null) { evCall = null; } goto(cur + (ev.deltaY > 0 ? 1 : -1)); }, { passive: false });
+
+// ---------- tools ----------
+function fmtArgs(c) {
+  const a = c.args, o = a.offset !== undefined ? fmt(a.offset) : "";
+  if (c.name === "look") return o;
+  if (c.name === "track") return a.letter;
+  if (c.name === "zoom") return `${o}, [${a.box.map(v => v.toFixed(2))}]${a.outlines ? ", outlines" : ""}`;
+  if (c.name === "segment") return `${o}, box${a.points && a.points.length ? ", +" + a.points.length : ""}${a.negatives && a.negatives.length ? ", −" + a.negatives.length : ""}`;
+  if (c.name === "outline") return `${o}, ${a.points.length} corners`;
+  return JSON.stringify(a);
+}
+let pending = Promise.resolve(), inflight = 0;
+function callTool(name, args, showImage) {   // calls run one after another, in the order they were asked for
+  const p = pending.then(() => runTool(name, args, showImage));
+  pending = p.catch(() => {});
+  return p;
+}
+async function runTool(name, args, showImage) {
+  if (!open()) return toast("already submitted", true);
+  busy = true; $("busy").style.display = "block";
+  try {
+    const rec = await api("/api/tool", { i: I.i, name, args, thought: $("think").value.trim() });
+    S.calls.push(rec); $("think").value = ""; S.thought = "";
+    renderLog();
+    if (name === "look") { rebuildFrames(); goto(frames.findIndex(f => f.off === args.offset)); }
+    else if (showImage && rec.image) { evCall = rec.n; draw(); }
+    if (name === "track") toast(rec.caption.slice(0, 220) + (rec.caption.length > 220 ? "…" : ""));
+    if (rec.caption.includes(" failed:")) toast(rec.caption, true);
+    renderStrip();
+    return rec;
+  } catch (e) { toast(e.message, true); }
+  finally { busy = false; $("busy").style.display = "none"; }
+}
+async function runSam() {
+  const a = { offset: sam.off, box: sam.box };
+  if (sam.pos.length) a.points = sam.pos;
+  if (sam.neg.length) a.negatives = sam.neg;
+  const s0 = sam;
+  const rec = await callTool("segment", a, false);
+  if (rec && sam === s0) { sam.outline = rec.outline; sam.n = rec.n; toast(rec.caption.replace(/^Frame t[+-]\d+: /, "")); }
+  draw();
+}
+async function finishPoly() {
+  if (poly.length < 3) return toast("at least 3 corners", true);
+  const pts = poly.slice(); poly = [];
+  const rec = await callTool("outline", { offset: frames[cur].off, points: pts }, false);
+  setMode("idle");
+  if (rec && rec.outline) accept(frames[cur].off, null, rec.outline, "outline", rec.n);
+}
+function acceptSam() {
+  if (!sam || !sam.outline) return toast("no SAM2 mask to accept", true);
+  if (accept(sam.off, sam.box, sam.outline, "segment", sam.n)) { sam = null; setMode("idle"); }
+}
+function bboxOf(pts) { const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)].map(r4); }
+function accept(off, box, outline, source, n) {
+  if (sel < 0) { toast("select a cell row first (N creates one); the tool call is kept in the log", true); return false; }
+  edit(() => { const c = S.answer.cells[sel]; c.boxes = c.boxes || {}; c.outlines = c.outlines || {};
+    c.boxes[key(off)] = box || bboxOf(outline); c.outlines[key(off)] = { points: outline, source, call: n }; });
+  toast(`outline of cell ${sel + 1} at ${fmt(off)}`);
+  return true;
+}
+async function snap() {
+  if (sel < 0) return toast("select a cell row first", true);
+  const c = S.answer.cells[sel], kk = key(frames[cur].off);
+  if (!c.outlines || !c.outlines[kk]) return toast("the selected cell has no outline in this frame (S or G first)", true);
+  try {
+    const r = await api("/api/snap", { i: I.i, offset: frames[cur].off, outline: c.outlines[kk].points });
+    if (!r.outline) return toast("no reference mask under this outline", true);
+    edit(() => { c.outlines[kk] = { points: r.outline, source: "reference", call: c.outlines[kk].call, iou_drawn: r.iou }; c.boxes[kk] = bboxOf(r.outline); });
+    toast(`snapped to the reference (IoU with yours ${r.iou})`);
+  } catch (e) { toast(e.message, true); }
+}
+
+// ---------- answer edits ----------
+function edit(fn) { undoStack.push(JSON.stringify(S.answer)); if (undoStack.length > 200) undoStack.shift(); fn(); afterEdit(); }
+function afterEdit() { ovKey = ""; renderGrid(); renderSpur(); draw(); scheduleSave(); }
+function newRow() {
+  if (!open()) return;
+  const L = letterOf(hover);
+  const toks = I.window.map(o => L && (I.presence[L] || []).includes(o) ? L : "-");
+  edit(() => S.answer.cells.push({ masks: toks.join(" "), boxes: {}, outlines: {}, confidence: 0.9, note: "" }));
+  sel = S.answer.cells.length - 1; renderGrid(); draw();
+}
+function setToken(L, add) {
+  const off = frames[cur].off, k = I.window.indexOf(off);
+  if (k < 0) return toast("look-only frame: tokens are given for window frames only", true);
+  edit(() => { const c = S.answer.cells[sel], t = c.masks.split(" ");
+    if (add && L && t[k] !== "-" && t[k] !== "?") { const parts = t[k].replace("*", "").split("+"); if (!parts.includes(L)) parts.push(L); t[k] = parts.join("+"); }
+    else t[k] = L; c.masks = t.join(" "); });
+}
+function togglePartial() {
+  const k = I.window.indexOf(frames[cur].off); if (k < 0 || sel < 0) return;
+  edit(() => { const c = S.answer.cells[sel], t = c.masks.split(" ");
+    if (/^[A-Z]+$/.test(t[k])) t[k] += "*"; else if (/^[A-Z]+\*$/.test(t[k])) t[k] = t[k].slice(0, -1); else return toast("partial applies to a single letter", true);
+    c.masks = t.join(" "); });
+}
+function setBox(b) { if (sel < 0) return toast("select a cell row first", true);
+  edit(() => { const c = S.answer.cells[sel]; c.boxes = c.boxes || {}; c.boxes[key(frames[cur].off)] = b; }); }
+function clearHere() { if (sel < 0) return; const kk = key(frames[cur].off);
+  edit(() => { const c = S.answer.cells[sel]; if (c.boxes) delete c.boxes[kk]; if (c.outlines) delete c.outlines[kk]; }); }
+function toggleSpur(all) {
+  const L = letterOf(hover); if (!L) return toast("hover a lettered mask", true);
+  const offs = all ? (I.presence[L] || []) : [frames[cur].off];
+  if (!all && !inWindow(offs[0])) return toast("window frames only", true);
+  edit(() => { let s = S.answer.spurious.find(x => x.mask === L);
+    if (!s) { s = { mask: L, frames: [], confidence: 0.9 }; S.answer.spurious.push(s); }
+    const on = offs.every(o => s.frames.includes(o));
+    s.frames = on ? s.frames.filter(o => !offs.includes(o)) : [...new Set([...s.frames, ...offs])].sort((a, b) => a - b);
+    if (!s.frames.length) S.answer.spurious = S.answer.spurious.filter(x => x !== s); });
+}
+
+// ---------- rendering of panels ----------
+function renderInfo() {
+  const flag = I.flag.replace(/track(s?) ([A-Z, ]+?) here/, (m, s, l) => `track${s} <b>${l}</b> here`);
+  const side = I.crop_px; window._flag = flag;
+  const first = flag.split(/(?<=\))\. /)[0];
+  $("info").innerHTML = `<div class="flag">${first}${first.length < flag.length ? `. <a href="#" style="color:var(--dim)" onclick="this.parentNode.innerHTML=window._flag;return false">more</a>` : ""}</div>
+    <div class="facts">${I.well} · ${I.event_id} · window ${fmt(I.window[0])}..${fmt(I.window[I.window.length - 1])} · look() reach ${fmt(I.look[0])}..${fmt(I.look[1])}<br>
+    a cell ${I.cell_px[0]}–${I.cell_px[1]} px · typical step ${(100 * I.step.median / side).toFixed(1)}% of the panel, 99% under ${(100 * I.step.p99 / side).toFixed(1)}%</div>`;
+}
+function renderGrid() {
+  if (!I) return;
+  const offNow = frames[cur] ? frames[cur].off : null;
+  let h = `<table><tr><th></th>${I.window.map(o => `<th class="${o === offNow ? "cur" : ""}">${key(o)}</th>`).join("")}<th></th></tr>`;
+  S.answer.cells.forEach((c, r) => {
+    const t = c.masks.split(" "), col = ROWC[r % ROWC.length];
+    h += `<tr class="row ${r === sel ? "sel" : ""}"><td class="idx" style="color:${r === sel ? "" : col}" onclick="selRow(${r})">${r + 1}</td>`;
+    t.forEach((tok, k) => { const o = I.window[k], ol = c.outlines && c.outlines[key(o)];
+      h += `<td class="tok ${o === offNow ? "cur" : ""} ${tok === "-" ? "dash" : tok === "?" ? "miss" : ""} ${ol ? "has-ol" : ""}" style="${tok !== "-" ? "color:" + (tok === "?" ? "" : col) : ""}"
+        onclick="tokClick(${r},${k})" ondblclick="tokType(${r},${k})">${tok}</td>`; });
+    h += `<td><span class="x" title="delete row" onclick="delRow(${r})">✕</span></td></tr>`;
+    h += `<tr><td></td><td colspan="${t.length + 1}"><div class="rowmeta"><span class="conf">${CONFS.map(v => `<span class="${Math.abs(c.confidence - v) < 1e-6 ? "on" : ""}" onclick="setConf(${r},${v})">${v}</span>`).join("")}</span>
+      <input type="text" placeholder="note: the evidence for this cell" value="${(c.note || "").replace(/"/g, "&quot;")}" oninput="setNote(${r}, this.value)" ${open() ? "" : "disabled"}></div></td></tr>`;
+  });
+  h += "</table>";
+  if (!S.answer.cells.length) h = `<div class="empty">No cells listed: the tracker is right for the flagged track${I.focus.length > 1 ? "s" : ""} ${I.focus.join(", ")}. Hover a mask and press <kbd>N</kbd> to list a cell.</div>`;
+  $("grid").innerHTML = h;
+}
+function renderSpur() {
+  $("spur").innerHTML = S.answer.spurious.length ? S.answer.spurious.map(s => `<span class="chip">${s.mask} @ ${s.frames.map(key).join(" ")}</span>`).join("")
+    : `<div class="empty">none</div>`;
+}
+function renderStrip() {
+  if (!I) return;
+  const calls = new Set(S.calls.filter(c => !c.retracted && c.args && c.args.offset !== undefined).map(c => c.args.offset));
+  let h = "", prev = null;
+  const offs = new Set(frames.map(f => f.off));
+  for (let o = I.look[0]; o <= I.look[1]; o++) offs.add(o);
+  for (const o of [...offs].sort((a, b) => a - b)) {
+    if (prev !== null && o > prev + 1) h += `<div class="gap" title="${o - prev - 1} frames">⋯</div>`;
+    prev = o;
+    const f = frames.find(x => x.off === o), isCur = frames[cur] && frames[cur].off === o;
+    h += `<div class="tick ${f ? f.kind : ""} ${isCur ? "cur" : ""} ${calls.has(o) ? "call" : ""}" title="${fmt(o)}${f ? " (" + f.kind + ")" : " — click: look() (tool call)"}" onclick="tickClick(${o})">${o % 5 === 0 || isCur ? `<span class="lb">${key(o)}</span>` : ""}</div>`;
+  }
+  $("strip").innerHTML = h;
+}
+function renderLog() {
+  const live = S.calls.filter(c => !c.retracted).length;
+  $("callCount").textContent = live ? `${live} call${live > 1 ? "s" : ""} so far` : "none yet — the window's frames are free";
+  $("log").innerHTML = S.calls.map(c => `<div class="ev">
+      <div class="th ${c.thought ? "" : "none"}">${c.thought ? esc(c.thought) : "(no thought written before this call)"}</div>
+      <div class="call ${c.retracted ? "retracted" : ""} ${evCall === c.n ? "active" : ""}">
+        <div class="hd"><span>#${c.n} ${c.name}(${fmtArgs(c)})</span>${open() ? `<span class="x" title="retract / restore this call" onclick="retract(${c.n})">✕</span>` : ""}</div>
+        <div class="cap">${esc(c.caption)}</div>
+        ${c.image ? `<img src="/api/${c.image}" onclick="showCall(${c.n})" loading="lazy">` : ""}
+      </div></div>`).join("") + (S.status !== "open" ? "" : "");
+  $("log").scrollTop = $("log").scrollHeight;
+}
+const esc = s => String(s).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+function renderFoot() {
+  const m = { idle: "FRAMES", zoom: "ZOOM", sam: "SAM2", poly: "OUTLINE", box: "BOX" }[mode];
+  $("mode").textContent = (S && S.status !== "open" ? "REVIEW · " : "") + m + (hover ? ` · ${letterOf(hover)}` : "") + (sel >= 0 ? ` · cell ${sel + 1}` : "");
+  $("mode").style.color = mode === "idle" ? "" : mode === "sam" || mode === "poly" ? "var(--magenta)" : "var(--accent)";
+  const k = {
+    idle: "<kbd>A</kbd><kbd>D</kbd> frames · <kbd>Z</kbd> zoom · <kbd>S</kbd> SAM2 · <kbd>G</kbd> outline · <kbd>T</kbd> track · <kbd>N</kbd> new cell · click mask = token · <kbd>Q</kbd> ? · <kbd>-</kbd> · <kbd>P</kbd> * · <kbd>X</kbd> spurious · <kbd>?</kbd> all keys",
+    zoom: "drag a box (click = small box) · <kbd>Shift</kbd> on release keeps outlines · <kbd>Esc</kbd> cancel",
+    sam: sam ? "left click + point · right click − point · <kbd>Shift</kbd>+drag new box · <kbd>Enter</kbd> accept into the selected cell · <kbd>Esc</kbd> done" : "drag a box around the cell · <kbd>Esc</kbd> cancel",
+    poly: "click corners · <kbd>Backspace</kbd> drop last · <kbd>Enter</kbd> close and draw · <kbd>Esc</kbd> cancel",
+    box: "drag the cell's box in this frame · <kbd>Esc</kbd> cancel",
+  }[mode];
+  $("keys").innerHTML = S && S.status !== "open" ? "<kbd>R</kbd> reference outlines · <kbd>A</kbd><kbd>D</kbd> frames · <kbd>Enter</kbd> next window" : k;
+}
+function setMode(m) { mode = m; drag = null; if (m !== "sam") sam = null; if (m !== "poly") poly = []; renderFoot(); draw(); }
+
+// ---------- row / grid handlers (called from HTML) ----------
+window.selRow = r => { sel = sel === r ? -1 : r; ovKey = ""; renderGrid(); renderFoot(); draw(); };
+window.tokClick = (r, k) => { sel = r; const j = frames.findIndex(f => f.off === I.window[k]); if (j >= 0) goto(j); renderFoot(); };
+window.tokType = (r, k) => { if (!open()) return; const c = S.answer.cells[r], t = c.masks.split(" ");
+  const v = prompt(`token for cell ${r + 1} at ${fmt(I.window[k])} (A, A*, A+B, ?, -)`, t[k]);
+  if (v === null) return; const ok = /^(-|\?|[A-Z]+\*?(\+[A-Z]+)*)$/.test(v.trim().toUpperCase());
+  if (!ok) return toast("not a token", true); edit(() => { t[k] = v.trim().toUpperCase(); c.masks = t.join(" "); }); };
+window.delRow = r => { if (!open()) return; edit(() => S.answer.cells.splice(r, 1)); sel = -1; renderGrid(); };
+window.setConf = (r, v) => { if (!open()) return; edit(() => S.answer.cells[r].confidence = v); };
+window.setNote = (r, v) => { S.answer.cells[r].note = v; scheduleSave(); };
+window.tickClick = o => { const k = frames.findIndex(f => f.off === o); if (k >= 0) return goto(k); if (open()) callTool("look", { offset: o }); };
+window.showCall = n => { evCall = n; renderLog(); draw(); };
+window.retract = async n => { try { const c = await api("/api/retract", { i: I.i, n }); S.calls[n] = c; rebuildFrames(); renderLog(); renderStrip(); draw(); } catch (e) { toast(e.message, true); } };
+window.hide = hide;
+
+// ---------- keyboard ----------
+document.addEventListener("keydown", ev => {
+  lastInput = Date.now();
+  const typing = ["TEXTAREA", "INPUT", "SELECT"].includes(document.activeElement.tagName);
+  if (ev.ctrlKey && ev.key === "Enter") { ev.preventDefault(); return S && S.status === "open" ? confirmSubmit() : null; }
+  if (typing) { if (ev.key === "Escape") document.activeElement.blur(); return; }
+  if (["promptModal", "help", "confirmModal"].some(id => $(id).style.display === "flex")) {
+    if (ev.key === "Escape") ["promptModal", "help"].forEach(hide);
+    if ($("confirmModal").style.display === "flex") { if (ev.key === "Escape") hide("confirmModal"); if (ev.key === "Enter") doSubmit(); }
+    return;
+  }
+  const k = ev.key, K = k.toLowerCase();
+  if (k === "?") return show("help");
+  if (k === "Tab") { ev.preventDefault(); return $("think").focus(); }
+  if (k === "ArrowLeft" || (K === "a" && !ev.ctrlKey)) { ev.preventDefault(); evCall = null; return ev.shiftKey ? stepTime(-1) : goto(cur - 1); }
+  if (k === "ArrowRight" || (K === "d" && !ev.ctrlKey)) { ev.preventDefault(); evCall = null; return ev.shiftKey ? stepTime(1) : goto(cur + 1); }
+  if (k === " ") { ev.preventDefault(); if (!hideOv) { hideOv = true; draw(); } return; }
+  if (K === "e") { const last = [...S.calls].reverse().find(c => c.image && !c.retracted); evCall = evCall !== null || !last ? null : last.n; renderLog(); return draw(); }
+  if (k === "Escape") { if (evCall !== null) { evCall = null; renderLog(); return draw(); } if (mode !== "idle") return setMode("idle"); if (sel >= 0) return selRow(sel); return; }
+  if (S.status !== "open") {
+    if (K === "r") { showRef = !showRef; return draw(); }
+    if (k === "Enter") return nextItem();
+    return;
+  }
+  if (ev.ctrlKey && K === "z") { ev.preventDefault(); if (undoStack.length) { S.answer = JSON.parse(undoStack.pop()); afterEdit(); } return; }
+  if (ev.ctrlKey && k === "Backspace") { if (sel >= 0) delRow(sel); return; }
+  if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+  if (mode === "poly") { if (k === "Enter") return finishPoly(); if (k === "Backspace") { poly.pop(); return draw(); } }
+  if (mode === "sam" && k === "Enter") return acceptSam();
+  if (/^[1-9]$/.test(k)) { const r = +k - 1; if (r < S.answer.cells.length) selRow(r === sel ? r : r) ; return; }
+  if (evCall !== null && "zsgbtxqp".includes(K)) { evCall = null; renderLog(); draw(); }
+  switch (K) {
+    case "z": return setMode(mode === "zoom" ? "idle" : "zoom");
+    case "s": return setMode(mode === "sam" ? "idle" : "sam");
+    case "g": if (sel < 0) toast("no cell selected: the outline is only logged"); return setMode(mode === "poly" ? "idle" : "poly");
+    case "b": if (sel < 0) return toast("select a cell row first", true); return setMode("box");
+    case "t": { const L = letterOf(hover); if (!L) return toast("hover a lettered mask", true); return callTool("track", { letter: L }, false); }
+    case "n": return newRow();
+    case "x": return toggleSpur(ev.shiftKey);
+    case "p": return togglePartial();
+    case "q": if (sel < 0) return toast("select a cell row first", true); setToken("?"); return setMode("box");
+    case "-": case "backspace": if (sel < 0) return; return setToken("-");
+    case "delete": return clearHere();
+    case "c": if (sel < 0) return; { const c = S.answer.cells[sel], j = CONFS.findIndex(v => Math.abs(v - c.confidence) < 1e-6); return setConf(sel, CONFS[(j + 1) % CONFS.length]); }
+    case "f": return snap();
+  }
+});
+document.addEventListener("keyup", ev => { if (ev.key === " " && hideOv) { hideOv = false; draw(); } });
+window.addEventListener("resize", () => draw());
+
+// ---------- saving, submit ----------
+function scheduleSave() { clearTimeout(saveTimer); saveTimer = setTimeout(save, 700); }
+async function save() {
+  if (!S) return;
+  S.answer.reason = $("reason").value; S.thought = $("think").value;
+  try { await api("/api/save", { i: I.i, state: { answer: S.answer, thought: S.thought, views: S.views, active_s: S.active_s, comment: S.comment || "", ref_doubt: S.ref_doubt || false } }); }
+  catch (e) { toast("save failed: " + e.message, true); }
+}
+$("think").addEventListener("input", () => { lastInput = Date.now(); scheduleSave(); });
+$("reason").addEventListener("input", () => { lastInput = Date.now(); scheduleSave(); });
+function confirmSubmit() {
+  S.answer.reason = $("reason").value;
+  const live = S.calls.filter(c => !c.retracted), noThought = live.filter(c => !c.thought).length;
+  const warn = [];
+  if (noThought) warn.push(`${noThought} of ${live.length} tool calls have no thought before them`);
+  if (!$("think").value.trim()) warn.push("no final thought (the text box on the right): what decided the answer?");
+  S.answer.cells.forEach((c, r) => { if (c.masks.split(" ").every(t => t === "-")) warn.push(`cell ${r + 1} has no token`); });
+  $("confirmBox").innerHTML = `<h3 style="margin-top:0">Submit this answer?</h3>
+    ${warn.length ? `<div style="color:#ffd166">${warn.map(esc).join("<br>")}</div>` : ""}
+    <pre>${esc(JSON.stringify(clean(S.answer), null, 1))}</pre>
+    <button class="primary" onclick="doSubmit()">Submit <kbd>Enter</kbd></button> <button onclick="hide('confirmModal')">Back <kbd>Esc</kbd></button>`;
+  show("confirmModal");
+}
+function clean(a) { return { cells: a.cells.map(c => { const o = { masks: c.masks }; if (c.boxes && Object.keys(c.boxes).length) o.boxes = c.boxes; o.confidence = c.confidence; o.note = c.note; return o; }), spurious: a.spurious, reason: a.reason }; }
+window.doSubmit = async () => {
+  hide("confirmModal");
+  try {
+    const r = await api("/api/submit", { i: I.i, answer: S.answer, thought: $("think").value.trim(), active_s: S.active_s });
+    S.reveal = r; S.status = "submitted"; S.thought = $("think").value.trim();
+    renderAll(); refreshQueue();
+  } catch (e) { toast(e.message, true); }
+};
+function renderReveal() {
+  const r = S.reveal, el = $("reveal");
+  if (!r) { el.style.display = "none"; return; }
+  el.style.display = "block";
+  const inf = r.info || {};
+  el.innerHTML = `<h3>Result</h3>
+    <div class="rw ${r.reward > 0 ? "good" : r.reward < 0 ? "badc" : ""}">reward ${r.reward.toFixed(2)}</div>
+    <div style="color:var(--dim)">${inf.valid === false ? "invalid answer " + esc(inf.error || "") : `errors in the window ${inf.before} → ${inf.after} · fixed ${inf.fixed} · introduced ${inf.introduced}`}</div>
+    <h3 style="margin-top:10px">Reference cells</h3>
+    <ul>${(r.reference.cells || []).map(c => `<li>${r.cells_exact.includes(c.masks.split(/\s+/).join(" ")) ? "✓" : "✗"} ${esc(c.masks)}</li>`).join("") || "<li>none</li>"}</ul>
+    ${r.cells_extra.length ? `<h3>Yours, not in the reference</h3><ul>${r.cells_extra.map(m => `<li>${esc(m)}</li>`).join("")}</ul>` : ""}
+    <div>spurious ${r.spurious_exact ? "✓ same as the reference" : "✗ " + esc(JSON.stringify(r.reference.spurious || []))}</div>
+    <div style="margin-top:6px;color:var(--dim)">reference outlines in green (<kbd>R</kbd> toggles)</div>
+    <label style="display:block;margin-top:10px"><input type="checkbox" id="doubt" ${S.ref_doubt ? "checked" : ""}> the reference looks wrong here</label>
+    <textarea id="comment" style="width:100%;height:50px;margin-top:4px" placeholder="comment (what is wrong, in the reference or in your answer)">${esc(S.comment || "")}</textarea>
+    <button class="primary" style="margin-top:8px" onclick="nextItem()">Next window <kbd>Enter</kbd></button>`;
+  $("doubt").onchange = e => { S.ref_doubt = e.target.checked; scheduleSave(); };
+  $("comment").oninput = e => { S.comment = e.target.value; scheduleSave(); };
+}
+
+// ---------- queue ----------
+async function refreshQueue() {
+  Q = (await api("/api/queue")).items;
+  $("queueSel").innerHTML = Q.map(q => `<option value="${q.i}" ${I && q.i === I.i ? "selected" : ""}>${q.i + 1}. ${q.key} — ${q.status}${q.reward != null ? " (" + q.reward.toFixed(2) + ")" : ""}</option>`).join("");
+}
+async function loadItem(i) {
+  if (S) await save();
+  I = await api(`/api/item/${i}`); S = I.state;
+  S.views = S.views || []; S.snaps = S.snaps || [];
+  for (const c of S.answer.cells) { c.boxes = c.boxes || {}; c.outlines = c.outlines || {}; }
+  sel = -1; hover = 0; mode = "idle"; evCall = null; sam = null; poly = []; undoStack = []; ovKey = ""; frames = [];
+  rebuildFrames(); cur = Math.max(0, frames.findIndex(f => f.off === 0));
+  $("think").value = S.thought || ""; $("reason").value = S.answer.reason || "";
+  $("promptText").textContent = I.prompt;
+  renderAll(); refreshQueue();
+  for (const f of frames) { loadImg(f.img); labels(f.off); }
+  goto(cur);
+  localStorageSet("last", i);
+}
+function renderAll() { renderInfo(); renderGrid(); renderSpur(); renderLog(); renderStrip(); renderReveal(); renderFoot();
+  const ro = !open(); $("reason").disabled = ro; $("think").disabled = ro; $("submitBtn").disabled = ro;
+  $("skipBtn").textContent = S.status === "skipped" ? "Unskip" : "Skip"; draw(); }
+async function nextItem() {
+  const j = Q.findIndex(q => q.i > I.i && (q.status === "new" || q.status === "open"));
+  const k = j >= 0 ? Q[j].i : Q.findIndex(q => q.status === "new" || q.status === "open");
+  if (k < 0) return toast("all windows done");
+  loadItem(k);
+}
+function localStorageSet(k, v) { try { localStorage.setItem("annot:" + k, v); } catch (e) {} }
+function localStorageGet(k) { try { return localStorage.getItem("annot:" + k); } catch (e) { return null; } }
+$("queueSel").onchange = e => loadItem(+e.target.value);
+$("prevBtn").onclick = () => I.i > 0 && loadItem(I.i - 1);
+$("nextBtn").onclick = () => I.i < Q.length - 1 && loadItem(I.i + 1);
+$("promptBtn").onclick = () => show("promptModal");
+$("helpBtn").onclick = () => show("help");
+$("submitBtn").onclick = () => confirmSubmit();
+$("skipBtn").onclick = async () => {
+  const c = S.status === "skipped" ? "" : prompt("why is this window unusable?", S.comment || "");
+  if (c === null) return;
+  const r = await api("/api/skip", { i: I.i, comment: c }); S.status = r.status; S.comment = c; renderAll(); refreshQueue();
+};
+
+// ---------- active time, breaks ----------
+setInterval(() => {
+  if (!S) return;
+  const active = !document.hidden && Date.now() - lastInput < 90000;
+  if (active && S.status === "open") { S.active_s = (S.active_s || 0) + 1; if (S.active_s % 15 === 0) scheduleSave(); }
+  if (!active && Date.now() - lastInput > 300000) sessionStart = Date.now();   // a 5-minute pause counts as a break
+  const a = S.active_s || 0; $("timer").textContent = `${Math.floor(a / 60)}:${String(a % 60).padStart(2, "0")}`;
+  $("breakNote").style.display = Date.now() - sessionStart > 45 * 60000 ? "inline" : "none";
+}, 1000);
+document.addEventListener("mousedown", () => lastInput = Date.now());
+window.addEventListener("beforeunload", () => { if (S) navigator.sendBeacon && save(); });
+
+(async () => {
+  await refreshQueue();
+  const last = +localStorageGet("last");
+  const first = Q.findIndex(q => q.status === "new" || q.status === "open");
+  loadItem(Number.isFinite(last) && last < Q.length && localStorageGet("last") !== null ? last : Math.max(0, first));
+})();
+</script>
+</body>
+</html>

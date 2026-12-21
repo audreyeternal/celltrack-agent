@@ -1,0 +1,36 @@
+# Dataset card (L1) of deepsea/set_19_MESC for the full model (experiments/allsets_v1/full.sh, split experiments/allsets_v1/split.tsv: train).
+# Tracking under review: Cellpose-SAM fine-tuned on the training sequences of experiments/allsets_v1/split.tsv (models/cpsam_allsets_v1, cellprob 0) + Trackastra general_2d greedy (divides: true).
+# 'measured' is harness.profile's on that tracking; 'human' is experiments/allsets_v1/human.yaml's entry. The reference is data/deepsea/set_19_MESC_GT.
+name: deepsea set_19_MESC (Cellpose-SAM cpsam_full + Trackastra greedy)
+dataset: deepsea
+paths:
+  data: data/deepsea
+  images: set_19_MESC
+  sequence: set_19_MESCf
+  reference: set_19_MESC
+  workspace: work/allsets_v1/wells/set_19_MESCf
+  render_root: work/allsets_v1/wells/set_19_MESCf/render
+tracker:
+  segmentation: Cellpose-SAM models/cpsam_allsets_v1, cellprob 0
+  linker: Trackastra general_2d
+  mode: greedy
+  why: 'the cells divide: the linker may make divisions'
+measured:
+  image_shape: [1024, 1344]
+  n_frames: 31
+  cell_area_px: {median: 4348, p5: 522, p95: 8076}
+  diameter_px: 74.4
+  step_px: {median: 6.42, p90: 26.21, p99: 74.34}
+  frames_per_diameter: 11.6
+  cells_per_frame: 9.9
+  nn_px: 138.9
+  border_fraction: 0.304
+  tracks_with_parent: 10
+human:
+  modality: phase contrast
+  instrument: microscope not stated
+  shape_stable: false
+  debris: occasional
+  divides: true
+  cell_type: mouse embryonic stem cells
+  priorities: centroid, identity and lineage; mask boundaries do not matter

@@ -1,0 +1,36 @@
+# Dataset card (L1): facts about one sequence. 'measured' is written by harness.profile --write-card;
+# everything else a person fills in. Paths are relative to the project root.
+name: ComplexEye 01_A2 (Cellpose-SAM + Trackastra)
+dataset: ComplexEye
+paths:
+  data: data/complexeye
+  images: 01_A2                   # raw frames: <data>/<images>/t###.tif
+  sequence: 01_A2c             # Cellpose-SAM fine-tuned on 02_F2/04_G8/08_C4 (models/cpsam_ce, cellprob -1),
+                              # linked by Trackastra greedy_nodiv (scripts/data/cpsam_segment.py, scripts/data/trackastra_ctc.py)
+  reference: 01_A2             # 01_A2_GT and 01_A2.zarr hold the same annotation, no curators' lineage/; used as the reference
+  workspace: work/wells/01_A2c
+  render_root: work/wells/01_A2c/render
+tracker:
+  segmentation: Cellpose-SAM models/cpsam_ce, cellprob -1
+  linker: Trackastra general_2d
+  mode: greedy_nodiv
+  why: 'the cells do not divide: the linker makes none'
+measured:
+  image_shape: [800, 1280]
+  n_frames: 441
+  cell_area_px: {median: 119, p5: 86, p95: 167}
+  diameter_px: 12.3
+  step_px: {median: 0.77, p90: 2.17, p99: 5.25}
+  frames_per_diameter: 16.01
+  cells_per_frame: 242.1
+  nn_px: 30.1
+  border_fraction: 0.358
+  tracks_with_parent: 0
+human:                        # the ComplexEye setup of the other wells (slow (16 frames per diameter)): check
+  cell_type: primary immune cells
+  instrument: ComplexEye array microscope
+  modality: brightfield
+  divides: false              # profile: no track has a parent
+  shape_stable: false         # shapes change quickly from frame to frame
+  debris: occasional, static
+  priorities: centroid and identity only; mask boundaries do not matter

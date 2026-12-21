@@ -1,0 +1,31 @@
+# Dataset card (L1) of muenster/Muenster for the full model (experiments/allsets_v1/full.sh, split experiments/allsets_v1/split.tsv: test-unseen).
+# Tracking under review: Cellpose-SAM fine-tuned on the training sequences of experiments/allsets_v1/split.tsv (models/cpsam_allsets_v1, cellprob 0) + Trackastra general_2d greedy_nodiv (divides: false).
+# 'measured' is harness.profile's on that tracking; 'human' is experiments/allsets_v1/human.yaml's entry. The reference is data/muenster/Muenster_GT.
+name: muenster Muenster (Cellpose-SAM cpsam_full + Trackastra greedy_nodiv)
+dataset: muenster
+paths:
+  data: data/muenster
+  images: Muenster
+  sequence: Muensterf
+  reference: Muenster
+  workspace: work/allsets_v1/wells/Muensterf
+  render_root: work/allsets_v1/wells/Muensterf/render
+measured:
+  image_shape: [1000, 1000]
+  n_frames: 31
+  cell_area_px: {median: 2408, p5: 859, p95: 2886}
+  diameter_px: 55.4
+  step_px: {median: 9.56, p90: 19.17, p99: 30.66}
+  frames_per_diameter: 5.79
+  cells_per_frame: 140.6
+  nn_px: 60.8
+  border_fraction: 0.724
+  tracks_with_parent: 0
+human:
+  cell_type: cells (crowded and touching; most round, some spread out with irregular outlines)
+  instrument: microscope not stated
+  modality: brightfield
+  shape_stable: false
+  debris: occasional
+  divides: false
+  priorities: centroid and identity only; mask boundaries do not matter

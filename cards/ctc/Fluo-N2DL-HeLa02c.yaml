@@ -1,0 +1,38 @@
+# Dataset card (L1) of a Cell Tracking Challenge sequence (experiments/ctc/oracle.sh). 'measured' is harness.profile's on the
+# tracking under review: Cellpose-SAM fine-tuned (models/cpsam_ctc01) + Trackastra general_2d greedy (experiments/ctc/baseline.sh);
+# 'human' is experiments/ctc/human.yaml's entry of the dataset. The reference is Hang's annotation (data/ctc/<seq>_GT).
+name: CTC Fluo-N2DL-HeLa02 (Cellpose-SAM + Trackastra greedy)
+dataset: CTC
+reference_border_px: 25        # the reference has no cell that lies wholly within this band at the image edge (the challenge's field of interest; experiments/ctc/score.py)
+paths:
+  data: data/ctc
+  images: Fluo-N2DL-HeLa02
+  sequence: Fluo-N2DL-HeLa02c
+  reference: Fluo-N2DL-HeLa02
+  workspace: work/wells/Fluo-N2DL-HeLa02c
+  render_root: work/wells/Fluo-N2DL-HeLa02c/render
+tracker:
+  segmentation: Cellpose-SAM models/cpsam_ctc01, cellprob 0
+  linker: Trackastra general_2d
+  mode: greedy
+  why: 'the cells divide: the linker may make divisions'
+measured:
+  image_shape: [700, 1100]
+  n_frames: 92
+  cell_area_px: {median: 510, p5: 162, p95: 758}
+  diameter_px: 25.5
+  step_px: {median: 2.03, p90: 5.14, p99: 12.06}
+  frames_per_diameter: 12.53
+  cells_per_frame: 313.6
+  nn_px: 33.9
+  border_fraction: 0.307
+  tracks_with_parent: 726
+human:
+  cell_type: HeLa cells expressing H2B-GFP (the nuclei are bright)
+  instrument: Olympus IX81, 30 min per frame
+  modality: fluorescence
+  shape_stable: true
+  debris: occasional; bright fragments of dying nuclei
+  division: A nucleus about to divide condenses into a small, very bright bar for a frame or two; then two small bright nuclei move apart from that place and grow dimmer and larger.
+  divides: true
+  priorities: centroid, identity and lineage; mask boundaries do not matter

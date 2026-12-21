@@ -1,0 +1,37 @@
+# Dataset card (L1) of the B. subtilis OOD set, sequence 18 (high nutrient (LB)).
+# Tracking under review: Cellpose-SAM models/cpsam_allsets_v1 (cellprob 0; zero-shot) + Trackastra general_2d greedy.
+# Reference: data/bsub/18_GT (Zenodo 21805068, manually curated).
+name: bsub 18 (Cellpose-SAM cpsam_allsets_v1 + Trackastra greedy)
+dataset: bsub
+paths:
+  data: data/bsub
+  images: '18'
+  sequence: 18f
+  reference: '18'
+  workspace: work/ood_bsub/wells/bsub_18f
+  render_root: work/ood_bsub/wells/bsub_18f/render
+tracker:
+  segmentation: Cellpose-SAM models/cpsam_allsets_v1, cellprob 0
+  linker: Trackastra general_2d
+  mode: greedy
+  why: 'the cells divide: the linker may make divisions'
+measured:
+  image_shape: [482, 440]
+  n_frames: 49
+  cell_area_px: {median: 405, p5: 164, p95: 2684}
+  diameter_px: 22.7
+  step_px: {median: 2.03, p90: 6.73, p99: 17.4}
+  frames_per_diameter: 11.17
+  cells_per_frame: 47.1
+  nn_px: 38.5
+  border_fraction: 0.441
+  tracks_with_parent: 30
+human:
+  cell_type: Bacillus subtilis spores germinating and growing out into rod-shaped bacteria in a microfluidic chamber, high nutrient (LB)
+  instrument: automated microscope, 0.065 um per px, a frame every 3 minutes
+  modality: bright field
+  shape_stable: false
+  debris: occasional (empty spore coats, crescent-shaped, are not cells)
+  divides: true
+  division: A spore first swells and turns from bright to dark, then grows out into a rod that keeps its number. A rod divides across its middle into two shorter rods lying end to end.
+  priorities: centroid, identity and lineage; mask boundaries do not matter

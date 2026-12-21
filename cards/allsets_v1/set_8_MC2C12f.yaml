@@ -1,0 +1,31 @@
+# Dataset card (L1) of deepsea/set_8_MC2C12 for the full model (experiments/allsets_v1/full.sh, split experiments/allsets_v1/split.tsv: test).
+# Tracking under review: Cellpose-SAM fine-tuned on the training sequences of experiments/allsets_v1/split.tsv (models/cpsam_allsets_v1, cellprob 0) + Trackastra general_2d greedy (divides: true).
+# 'measured' is harness.profile's on that tracking; 'human' is experiments/allsets_v1/human.yaml's entry. The reference is data/deepsea/set_8_MC2C12_GT.
+name: deepsea set_8_MC2C12 (Cellpose-SAM cpsam_full + Trackastra greedy)
+dataset: deepsea
+paths:
+  data: data/deepsea
+  images: set_8_MC2C12
+  sequence: set_8_MC2C12f
+  reference: set_8_MC2C12
+  workspace: work/allsets_v1/wells/set_8_MC2C12f
+  render_root: work/allsets_v1/wells/set_8_MC2C12f/render
+measured:
+  image_shape: [1040, 1392]
+  n_frames: 60
+  cell_area_px: {median: 1246, p5: 234, p95: 4344}
+  diameter_px: 39.8
+  step_px: {median: 4.49, p90: 12.36, p99: 31.38}
+  frames_per_diameter: 8.88
+  cells_per_frame: 48.5
+  nn_px: 69.9
+  border_fraction: 0.18
+  tracks_with_parent: 116
+human:
+  modality: phase contrast
+  instrument: microscope not stated
+  shape_stable: false
+  debris: occasional
+  divides: true
+  cell_type: mouse C2C12 myoblasts
+  priorities: centroid, identity and lineage; mask boundaries do not matter

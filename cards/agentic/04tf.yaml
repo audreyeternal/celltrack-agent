@@ -1,0 +1,32 @@
+# Dataset card (L1) of toiam/04, cut to frames 0-519 for the agentic harness (experiments/agentic/toiam_cut.py).
+# Tracking under review: Cellpose-SAM models/cpsam_allsets_v1 (its training saw toiam 00-03) + Trackastra general_2d greedy, the allsets_v1 tracking data/toiam/04f_GT, cut.
+# 'measured' is harness.profile's on that tracking; 'human' is experiments/allsets_v1/human.yaml's entry. The reference is data/toiam/04t_GT.
+name: toiam 04, frames 0-519 (Cellpose-SAM cpsam_allsets_v1 + Trackastra greedy)
+dataset: toiam
+paths:
+  data: data/toiam
+  images: 04t
+  sequence: 04tf
+  reference: 04t
+  workspace: work/agentic/wells/04tf
+  render_root: work/agentic/wells/04tf/render
+measured:
+  image_shape: [1092, 946]
+  n_frames: 520
+  cell_area_px: {median: 567, p5: 400, p95: 806}
+  diameter_px: 26.9
+  step_px: {median: 0.8, p90: 1.58, p99: 3.06}
+  frames_per_diameter: 33.5
+  cells_per_frame: 45.1
+  nn_px: 19.2
+  border_fraction: 0.028
+  tracks_with_parent: 462
+human:
+  cell_type: rod-shaped Corynebacterium glutamicum growing into a dense colony in a microfluidic chamber
+  instrument: microscope not stated
+  modality: phase contrast
+  shape_stable: true
+  debris: rare
+  divides: true
+  division: A rod grows longer and splits across its middle into two shorter rods that stay end to end.
+  priorities: centroid, identity and lineage; mask boundaries do not matter

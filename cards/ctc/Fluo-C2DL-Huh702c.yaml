@@ -1,0 +1,37 @@
+# Dataset card (L1) of a Cell Tracking Challenge sequence (experiments/ctc/oracle.sh). 'measured' is harness.profile's on the
+# tracking under review: Cellpose-SAM fine-tuned (models/cpsam_ctc01) + Trackastra general_2d greedy (experiments/ctc/baseline.sh);
+# 'human' is experiments/ctc/human.yaml's entry of the dataset. The reference is Hang's annotation (data/ctc/<seq>_GT).
+name: CTC Fluo-C2DL-Huh702 (Cellpose-SAM + Trackastra greedy)
+dataset: CTC
+reference_border_px: 50        # the reference has no cell that lies wholly within this band at the image edge (the challenge's field of interest; experiments/ctc/score.py)
+paths:
+  data: data/ctc
+  images: Fluo-C2DL-Huh702
+  sequence: Fluo-C2DL-Huh702c
+  reference: Fluo-C2DL-Huh702
+  workspace: work/wells/Fluo-C2DL-Huh702c
+  render_root: work/wells/Fluo-C2DL-Huh702c/render
+tracker:
+  segmentation: Cellpose-SAM models/cpsam_ctc01, cellprob 0
+  linker: Trackastra general_2d
+  mode: greedy
+  why: 'the cells divide: the linker may make divisions'
+measured:
+  image_shape: [1024, 1024]
+  n_frames: 30
+  cell_area_px: {median: 5302, p5: 1440, p95: 10525}
+  diameter_px: 82.2
+  step_px: {median: 2.52, p90: 7.93, p99: 22.34}
+  frames_per_diameter: 32.61
+  cells_per_frame: 57.0
+  nn_px: 76.5
+  border_fraction: 0.767
+  tracks_with_parent: 16
+human:
+  cell_type: human hepatocarcinoma-derived cells expressing the fusion protein YFP-TIA-1
+  instrument: Nikon Eclipse Ti2, 15 min per frame
+  modality: fluorescence
+  shape_stable: false
+  debris: none
+  divides: true
+  priorities: centroid, identity and lineage; mask boundaries do not matter

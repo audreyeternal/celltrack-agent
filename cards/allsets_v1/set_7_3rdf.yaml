@@ -1,0 +1,36 @@
+# Dataset card (L1) of deepsea/set_7_3rd for the full model (experiments/allsets_v1/full.sh, split experiments/allsets_v1/split.tsv: train).
+# Tracking under review: Cellpose-SAM fine-tuned on the training sequences of experiments/allsets_v1/split.tsv (models/cpsam_allsets_v1, cellprob 0) + Trackastra general_2d greedy (divides: true).
+# 'measured' is harness.profile's on that tracking; 'human' is experiments/allsets_v1/human.yaml's entry. The reference is data/deepsea/set_7_3rd_GT.
+name: deepsea set_7_3rd (Cellpose-SAM cpsam_full + Trackastra greedy)
+dataset: deepsea
+paths:
+  data: data/deepsea
+  images: set_7_3rd
+  sequence: set_7_3rdf
+  reference: set_7_3rd
+  workspace: work/allsets_v1/wells/set_7_3rdf
+  render_root: work/allsets_v1/wells/set_7_3rdf/render
+tracker:
+  segmentation: Cellpose-SAM models/cpsam_allsets_v1, cellprob 0
+  linker: Trackastra general_2d
+  mode: greedy
+  why: 'the cells divide: the linker may make divisions'
+measured:
+  image_shape: [904, 1224]
+  n_frames: 410
+  cell_area_px: {median: 1467, p5: 241, p95: 4623}
+  diameter_px: 43.2
+  step_px: {median: 7.52, p90: 16.85, p99: 42.84}
+  frames_per_diameter: 5.75
+  cells_per_frame: 22.6
+  nn_px: 53.4
+  border_fraction: 0.642
+  tracks_with_parent: 192
+human:
+  modality: phase contrast
+  instrument: microscope not stated
+  shape_stable: false
+  debris: occasional
+  divides: true
+  cell_type: mouse C2C12 myoblasts or embryonic stem cells (DeepSea's third set)
+  priorities: centroid, identity and lineage; mask boundaries do not matter

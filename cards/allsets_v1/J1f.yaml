@@ -1,0 +1,31 @@
+# Dataset card (L1) of dmso/J1 for the full model (experiments/allsets_v1/full.sh, split experiments/allsets_v1/split.tsv: test-unseen).
+# Tracking under review: Cellpose-SAM fine-tuned on the training sequences of experiments/allsets_v1/split.tsv (models/cpsam_allsets_v1, cellprob 0) + Trackastra general_2d greedy (divides: true).
+# 'measured' is harness.profile's on that tracking; 'human' is experiments/allsets_v1/human.yaml's entry. The reference is data/dmso/J1_GT.
+name: dmso J1 (Cellpose-SAM cpsam_full + Trackastra greedy)
+dataset: dmso
+paths:
+  data: data/dmso
+  images: J1
+  sequence: J1f
+  reference: J1
+  workspace: work/allsets_v1/wells/J1f
+  render_root: work/allsets_v1/wells/J1f/render
+measured:
+  image_shape: [1328, 1294]
+  n_frames: 62
+  cell_area_px: {median: 2043, p5: 896, p95: 3202}
+  diameter_px: 51.0
+  step_px: {median: 4.54, p90: 11.37, p99: 18.8}
+  frames_per_diameter: 11.24
+  cells_per_frame: 38.1
+  nn_px: 102.8
+  border_fraction: 0.517
+  tracks_with_parent: 8
+human:
+  cell_type: cells treated with DMSO (sparse; round or oval, a dark body inside a bright halo)
+  instrument: microscope not stated
+  modality: brightfield
+  shape_stable: true
+  debris: occasional
+  divides: true
+  priorities: centroid, identity and lineage; mask boundaries do not matter

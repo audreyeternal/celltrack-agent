@@ -1,0 +1,36 @@
+# Dataset card (L1) of dnn/HeLa-S3_nuc_pos23_q1_5c for the full model (experiments/allsets_v1/full.sh, split experiments/allsets_v1/split.tsv: train).
+# Tracking under review: Cellpose-SAM fine-tuned on the training sequences of experiments/allsets_v1/split.tsv (models/cpsam_allsets_v1, cellprob 0) + Trackastra general_2d greedy (divides: true).
+# 'measured' is harness.profile's on that tracking; 'human' is experiments/allsets_v1/human.yaml's entry. The reference is data/dnn/HeLa-S3_nuc_pos23_q1_5c_GT.
+name: dnn HeLa-S3_nuc_pos23_q1_5c (Cellpose-SAM cpsam_full + Trackastra greedy)
+dataset: dnn
+paths:
+  data: data/dnn
+  images: HeLa-S3_nuc_pos23_q1_5c
+  sequence: HeLa-S3_nuc_pos23_q1_5cf
+  reference: HeLa-S3_nuc_pos23_q1_5c
+  workspace: work/allsets_v1/wells/HeLa-S3_nuc_pos23_q1_5cf
+  render_root: work/allsets_v1/wells/HeLa-S3_nuc_pos23_q1_5cf/render
+tracker:
+  segmentation: Cellpose-SAM models/cpsam_allsets_v1, cellprob 0
+  linker: Trackastra general_2d
+  mode: greedy
+  why: 'the cells divide: the linker may make divisions'
+measured:
+  image_shape: [584, 600]
+  n_frames: 42
+  cell_area_px: {median: 715, p5: 307, p95: 920}
+  diameter_px: 30.2
+  step_px: {median: 0.71, p90: 1.58, p99: 3.54}
+  frames_per_diameter: 42.54
+  cells_per_frame: 41.4
+  nn_px: 38.7
+  border_fraction: 0.478
+  tracks_with_parent: 0
+human:
+  modality: fluorescence
+  shape_stable: true
+  debris: occasional; bright fragments
+  divides: true
+  cell_type: nuclei of HeLa-S3 cells (fluorescent nuclear marker)
+  instrument: microscope not stated, 6 min per frame
+  priorities: centroid, identity and lineage; mask boundaries do not matter

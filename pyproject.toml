@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "celltrack-agent"
+version = "0.1.0"
+description = "Agentic proofreading harness and benchmark for live-cell microscopy tracking"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.11"
+dependencies = [
+    "numpy",
+    "scipy",
+    "tifffile",
+    "opencv-python-headless",
+    "pyyaml",
+    "openai",
+    "pillow",
+    "huggingface_hub",
+    "datasets",
+    "zstandard",
+]
+
+[project.optional-dependencies]
+screen = [
+    "lightgbm",
+    "pandas",
+    "pyarrow",
+    "scikit-learn",
+]
+metrics = [
+    "py-ctcmetrics",
+]
+dev = [
+    "pytest",
+]
+
+[tool.setuptools.packages.find]
+include = ["harness*"]

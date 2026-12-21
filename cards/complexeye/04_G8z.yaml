@@ -1,0 +1,39 @@
+# Dataset card (L1): facts about one sequence. 'measured' is written by harness.profile --write-card;
+# everything else a person fills in. Paths are relative to the project root.
+name: ComplexEye 04_G8 (original annotation)
+dataset: ComplexEye
+paths:
+  data: data/complexeye
+  images: 04_G8                   # raw frames: <data>/<images>/t###.tif
+  sequence: 04_G8z            # the tracking under review: <seq>_GT/ masks and tracks
+  reference: 04_G8            # hand-corrected by curators, but only partly (see project notes)
+  workspace: work/wells/04_G8z
+  render_root: work/wells/04_G8z/render
+tracker:
+  segmentation: the ComplexEye pipeline
+  linker: the ComplexEye pipeline
+  mode: none
+  why: 'the cells do not divide: the linker makes none'
+measured:
+  image_shape: [800, 1280]
+  n_frames: 434
+  cell_area_px: {median: 127, p5: 69, p95: 241}
+  diameter_px: 12.7
+  step_px: {median: 4.11, p90: 8.82, p99: 15.29}
+  frames_per_diameter: 3.09
+  cells_per_frame: 201.0
+  nn_px: 35.0
+  border_fraction: 0.628
+  tracks_with_parent: 3
+human:
+  cell_type: primary immune cells
+  instrument: ComplexEye array microscope
+  modality: brightfield
+  divides: false
+  shape_stable: false         # shapes change quickly from frame to frame
+  debris: occasional, static
+  priorities: centroid and identity only; mask boundaries do not matter
+# Values the 04_G8 prompts were written with before cards existed. They keep those prompts unchanged;
+# a new card leaves this out and gets text derived from the fields above.
+legacy:
+  cell_area_text: 150-250 px  # measured p5-p95 is 69-241 px

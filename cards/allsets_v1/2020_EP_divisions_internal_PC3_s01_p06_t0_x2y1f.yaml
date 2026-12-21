@@ -1,0 +1,31 @@
+# Dataset card (L1) of dnn/2020_EP_divisions_internal_PC3_s01_p06_t0_x2y1 for the full model (experiments/allsets_v1/full.sh, split experiments/allsets_v1/split.tsv: test).
+# Tracking under review: Cellpose-SAM fine-tuned on the training sequences of experiments/allsets_v1/split.tsv (models/cpsam_allsets_v1, cellprob 0) + Trackastra general_2d greedy (divides: true).
+# 'measured' is harness.profile's on that tracking; 'human' is experiments/allsets_v1/human.yaml's entry. The reference is data/dnn/2020_EP_divisions_internal_PC3_s01_p06_t0_x2y1_GT.
+name: dnn 2020_EP_divisions_internal_PC3_s01_p06_t0_x2y1 (Cellpose-SAM cpsam_full + Trackastra greedy)
+dataset: dnn
+paths:
+  data: data/dnn
+  images: 2020_EP_divisions_internal_PC3_s01_p06_t0_x2y1
+  sequence: 2020_EP_divisions_internal_PC3_s01_p06_t0_x2y1f
+  reference: 2020_EP_divisions_internal_PC3_s01_p06_t0_x2y1
+  workspace: work/allsets_v1/wells/2020_EP_divisions_internal_PC3_s01_p06_t0_x2y1f
+  render_root: work/allsets_v1/wells/2020_EP_divisions_internal_PC3_s01_p06_t0_x2y1f/render
+measured:
+  image_shape: [584, 600]
+  n_frames: 50
+  cell_area_px: {median: 737, p5: 452, p95: 1476}
+  diameter_px: 30.6
+  step_px: {median: 4.4, p90: 11.87, p99: 21.72}
+  frames_per_diameter: 6.96
+  cells_per_frame: 20.3
+  nn_px: 56.4
+  border_fraction: 0.524
+  tracks_with_parent: 4
+human:
+  modality: fluorescence
+  shape_stable: true
+  debris: occasional; bright fragments
+  divides: true
+  cell_type: nuclei of PC-3 cells (fluorescent nuclear marker)
+  instrument: microscope not stated, 5 min per frame
+  priorities: centroid, identity and lineage; mask boundaries do not matter

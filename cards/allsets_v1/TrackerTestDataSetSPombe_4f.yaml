@@ -1,0 +1,32 @@
+# Dataset card (L1) of btrack/TrackerTestDataSetSPombe_4 for the full model (experiments/allsets_v1/full.sh, split experiments/allsets_v1/split.tsv: test-unseen).
+# Tracking under review: Cellpose-SAM fine-tuned on the training sequences of experiments/allsets_v1/split.tsv (models/cpsam_allsets_v1, cellprob 0) + Trackastra general_2d greedy (divides: true).
+# 'measured' is harness.profile's on that tracking; 'human' is experiments/allsets_v1/human.yaml's entry. The reference is data/btrack/TrackerTestDataSetSPombe_4_GT.
+name: btrack TrackerTestDataSetSPombe_4 (Cellpose-SAM cpsam_full + Trackastra greedy)
+dataset: btrack
+paths:
+  data: data/btrack
+  images: TrackerTestDataSetSPombe_4
+  sequence: TrackerTestDataSetSPombe_4f
+  reference: TrackerTestDataSetSPombe_4
+  workspace: work/allsets_v1/wells/TrackerTestDataSetSPombe_4f
+  render_root: work/allsets_v1/wells/TrackerTestDataSetSPombe_4f/render
+measured:
+  image_shape: [648, 684]
+  n_frames: 100
+  cell_area_px: {median: 1614, p5: 1112, p95: 2295}
+  diameter_px: 45.3
+  step_px: {median: 0.92, p90: 1.74, p99: 3.89}
+  frames_per_diameter: 49.01
+  cells_per_frame: 18.7
+  nn_px: 31.1
+  border_fraction: 0.0
+  tracks_with_parent: 106
+human:
+  cell_type: fission yeast (Schizosaccharomyces pombe)
+  instrument: microscope not stated
+  modality: brightfield
+  shape_stable: true
+  debris: rare
+  divides: true
+  division: A cell grows longer and splits across its middle into two shorter cells that stay end to end.
+  priorities: centroid, identity and lineage; mask boundaries do not matter

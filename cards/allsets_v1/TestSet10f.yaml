@@ -1,0 +1,32 @@
+# Dataset card (L1) of yit/TestSet10 for the full model (experiments/allsets_v1/full.sh, split experiments/allsets_v1/split.tsv: train).
+# Tracking under review: Cellpose-SAM fine-tuned on the training sequences of experiments/allsets_v1/split.tsv (models/cpsam_allsets_v1, cellprob 0) + Trackastra general_2d greedy (divides: true).
+# 'measured' is harness.profile's on that tracking; 'human' is experiments/allsets_v1/human.yaml's entry. The reference is data/yit/TestSet10_GT.
+name: yit TestSet10 (Cellpose-SAM cpsam_full + Trackastra greedy)
+dataset: yit
+paths:
+  data: data/yit
+  images: TestSet10
+  sequence: TestSet10f
+  reference: TestSet10
+  workspace: work/allsets_v1/wells/TestSet10f
+  render_root: work/allsets_v1/wells/TestSet10f/render
+measured:
+  image_shape: [520, 694]
+  n_frames: 30
+  cell_area_px: {median: 1811, p5: 1166, p95: 2901}
+  diameter_px: 48.0
+  step_px: {median: 0.23, p90: 0.46, p99: 0.76}
+  frames_per_diameter: 209.29
+  cells_per_frame: 16.0
+  nn_px: 45.7
+  border_fraction: null
+  tracks_with_parent: 0
+human:
+  cell_type: budding yeast (Saccharomyces cerevisiae)
+  instrument: microscope not stated
+  modality: brightfield
+  shape_stable: true
+  debris: rare
+  divides: true
+  division: A division here is a bud appearing as a small new cell on the edge of its mother. The mother's track ends at that frame and two new ones start, the mother going on under a new id and the bud.
+  priorities: centroid, identity and lineage; mask boundaries do not matter

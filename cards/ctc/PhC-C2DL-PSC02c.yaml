@@ -1,0 +1,38 @@
+# Dataset card (L1) of a Cell Tracking Challenge sequence (experiments/ctc/oracle.sh). 'measured' is harness.profile's on the
+# tracking under review: Cellpose-SAM fine-tuned (models/cpsam_ctc01) + Trackastra general_2d greedy (experiments/ctc/baseline.sh);
+# 'human' is experiments/ctc/human.yaml's entry of the dataset. The reference is Hang's annotation (data/ctc/<seq>_GT).
+name: CTC PhC-C2DL-PSC02 (Cellpose-SAM + Trackastra greedy)
+dataset: CTC
+reference_border_px: 25        # the reference has no cell that lies wholly within this band at the image edge (the challenge's field of interest; experiments/ctc/score.py)
+paths:
+  data: data/ctc
+  images: PhC-C2DL-PSC02
+  sequence: PhC-C2DL-PSC02c
+  reference: PhC-C2DL-PSC02
+  workspace: work/wells/PhC-C2DL-PSC02c
+  render_root: work/wells/PhC-C2DL-PSC02c/render
+tracker:
+  segmentation: Cellpose-SAM models/cpsam_ctc01, cellprob 0
+  linker: Trackastra general_2d
+  mode: greedy
+  why: 'the cells divide: the linker may make divisions'
+measured:
+  image_shape: [576, 720]
+  n_frames: 300
+  cell_area_px: {median: 112, p5: 59, p95: 190}
+  diameter_px: 11.9
+  step_px: {median: 0.61, p90: 1.57, p99: 4.7}
+  frames_per_diameter: 19.59
+  cells_per_frame: 223.8
+  nn_px: 16.5
+  border_fraction: 0.247
+  tracks_with_parent: 1482
+human:
+  cell_type: pancreatic stem cells on a polystyrene substrate
+  instrument: Olympus ix-81, 10 min per frame
+  modality: phase contrast
+  shape_stable: false
+  debris: occasional
+  division: A cell about to divide rounds up into a small bright ball with a halo; then two small round cells lie side by side and flatten again.
+  divides: true
+  priorities: centroid, identity and lineage; mask boundaries do not matter

@@ -1,0 +1,31 @@
+# Dataset card (L1) of microb/211124_microb_997_s8z1 for the full model (experiments/allsets_v1/full.sh, split experiments/allsets_v1/split.tsv: test-unseen).
+# Tracking under review: Cellpose-SAM fine-tuned on the training sequences of experiments/allsets_v1/split.tsv (models/cpsam_allsets_v1, cellprob 0) + Trackastra general_2d greedy (divides: true).
+# 'measured' is harness.profile's on that tracking; 'human' is experiments/allsets_v1/human.yaml's entry. The reference is data/microb/211124_microb_997_s8z1_GT.
+name: microb 211124_microb_997_s8z1 (Cellpose-SAM cpsam_full + Trackastra greedy)
+dataset: microb
+paths:
+  data: data/microb
+  images: 211124_microb_997_s8z1
+  sequence: 211124_microb_997_s8z1f
+  reference: 211124_microb_997_s8z1
+  workspace: work/allsets_v1/wells/211124_microb_997_s8z1f
+  render_root: work/allsets_v1/wells/211124_microb_997_s8z1f/render
+measured:
+  image_shape: [300, 300]
+  n_frames: 61
+  cell_area_px: {median: 379, p5: 101, p95: 607}
+  diameter_px: 22.0
+  step_px: {median: 2.03, p90: 5.17, p99: 10.99}
+  frames_per_diameter: 10.8
+  cells_per_frame: 24.4
+  nn_px: 27.5
+  border_fraction: 0.389
+  tracks_with_parent: 26
+human:
+  cell_type: K562 cells
+  instrument: microscope not stated
+  modality: brightfield
+  shape_stable: true
+  debris: occasional
+  divides: true
+  priorities: centroid, identity and lineage; mask boundaries do not matter

@@ -1,0 +1,31 @@
+# Dataset card (L1) of deepsea/set_5_MESC for the full model (experiments/allsets_v1/full.sh, split experiments/allsets_v1/split.tsv: test).
+# Tracking under review: Cellpose-SAM fine-tuned on the training sequences of experiments/allsets_v1/split.tsv (models/cpsam_allsets_v1, cellprob 0) + Trackastra general_2d greedy (divides: true).
+# 'measured' is harness.profile's on that tracking; 'human' is experiments/allsets_v1/human.yaml's entry. The reference is data/deepsea/set_5_MESC_GT.
+name: deepsea set_5_MESC (Cellpose-SAM cpsam_full + Trackastra greedy)
+dataset: deepsea
+paths:
+  data: data/deepsea
+  images: set_5_MESC
+  sequence: set_5_MESCf
+  reference: set_5_MESC
+  workspace: work/allsets_v1/wells/set_5_MESCf
+  render_root: work/allsets_v1/wells/set_5_MESCf/render
+measured:
+  image_shape: [1024, 1344]
+  n_frames: 39
+  cell_area_px: {median: 1083, p5: 172, p95: 2014}
+  diameter_px: 37.1
+  step_px: {median: 2.25, p90: 7.1, p99: 19.4}
+  frames_per_diameter: 16.51
+  cells_per_frame: 22.7
+  nn_px: 88.4
+  border_fraction: 0.062
+  tracks_with_parent: 30
+human:
+  modality: phase contrast
+  instrument: microscope not stated
+  shape_stable: false
+  debris: occasional
+  divides: true
+  cell_type: mouse embryonic stem cells
+  priorities: centroid, identity and lineage; mask boundaries do not matter

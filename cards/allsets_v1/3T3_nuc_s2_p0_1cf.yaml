@@ -1,0 +1,36 @@
+# Dataset card (L1) of dnn/3T3_nuc_s2_p0_1c for the full model (experiments/allsets_v1/full.sh, split experiments/allsets_v1/split.tsv: train).
+# Tracking under review: Cellpose-SAM fine-tuned on the training sequences of experiments/allsets_v1/split.tsv (models/cpsam_allsets_v1, cellprob 0) + Trackastra general_2d greedy (divides: true).
+# 'measured' is harness.profile's on that tracking; 'human' is experiments/allsets_v1/human.yaml's entry. The reference is data/dnn/3T3_nuc_s2_p0_1c_GT.
+name: dnn 3T3_nuc_s2_p0_1c (Cellpose-SAM cpsam_full + Trackastra greedy)
+dataset: dnn
+paths:
+  data: data/dnn
+  images: 3T3_nuc_s2_p0_1c
+  sequence: 3T3_nuc_s2_p0_1cf
+  reference: 3T3_nuc_s2_p0_1c
+  workspace: work/allsets_v1/wells/3T3_nuc_s2_p0_1cf
+  render_root: work/allsets_v1/wells/3T3_nuc_s2_p0_1cf/render
+tracker:
+  segmentation: Cellpose-SAM models/cpsam_allsets_v1, cellprob 0
+  linker: Trackastra general_2d
+  mode: greedy
+  why: 'the cells divide: the linker may make divisions'
+measured:
+  image_shape: [584, 600]
+  n_frames: 71
+  cell_area_px: {median: 712, p5: 214, p95: 1047}
+  diameter_px: 30.1
+  step_px: {median: 1.29, p90: 3.73, p99: 8.01}
+  frames_per_diameter: 23.34
+  cells_per_frame: 49.7
+  nn_px: 49.1
+  border_fraction: 0.479
+  tracks_with_parent: 38
+human:
+  modality: fluorescence
+  shape_stable: true
+  debris: occasional; bright fragments
+  divides: true
+  cell_type: nuclei of NIH-3T3 cells (fluorescent nuclear marker)
+  instrument: microscope not stated
+  priorities: centroid, identity and lineage; mask boundaries do not matter

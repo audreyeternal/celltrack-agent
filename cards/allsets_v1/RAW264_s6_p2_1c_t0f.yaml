@@ -1,0 +1,31 @@
+# Dataset card (L1) of dnn/RAW264_s6_p2_1c_t0 for the full model (experiments/allsets_v1/full.sh, split experiments/allsets_v1/split.tsv: test).
+# Tracking under review: Cellpose-SAM fine-tuned on the training sequences of experiments/allsets_v1/split.tsv (models/cpsam_allsets_v1, cellprob 0) + Trackastra general_2d greedy (divides: true).
+# 'measured' is harness.profile's on that tracking; 'human' is experiments/allsets_v1/human.yaml's entry. The reference is data/dnn/RAW264_s6_p2_1c_t0_GT.
+name: dnn RAW264_s6_p2_1c_t0 (Cellpose-SAM cpsam_full + Trackastra greedy)
+dataset: dnn
+paths:
+  data: data/dnn
+  images: RAW264_s6_p2_1c_t0
+  sequence: RAW264_s6_p2_1c_t0f
+  reference: RAW264_s6_p2_1c_t0
+  workspace: work/allsets_v1/wells/RAW264_s6_p2_1c_t0f
+  render_root: work/allsets_v1/wells/RAW264_s6_p2_1c_t0f/render
+measured:
+  image_shape: [584, 600]
+  n_frames: 65
+  cell_area_px: {median: 279, p5: 155, p95: 358}
+  diameter_px: 18.8
+  step_px: {median: 2.2, p90: 5.38, p99: 11.2}
+  frames_per_diameter: 8.56
+  cells_per_frame: 147.8
+  nn_px: 25.8
+  border_fraction: 0.272
+  tracks_with_parent: 104
+human:
+  modality: fluorescence
+  shape_stable: true
+  debris: occasional; bright fragments
+  divides: true
+  cell_type: nuclei of RAW264.7 macrophages (fluorescent nuclear marker)
+  instrument: microscope not stated
+  priorities: centroid, identity and lineage; mask boundaries do not matter

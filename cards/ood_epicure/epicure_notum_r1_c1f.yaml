@@ -1,0 +1,35 @@
+# EpiCure Drosophila notum OOD set tile notum_r1_c1 (Zenodo 20607705)
+name: epicure notum_r1_c1 (Cellpose-SAM cpsam_allsets_v1 + Trackastra greedy)
+dataset: epicure
+paths:
+  data: data/epicure
+  images: notum_r1_c1
+  sequence: notum_r1_c1f
+  reference: notum_r1_c1
+  workspace: work/ood_epicure/wells/epicure_notum_r1_c1f
+  render_root: work/ood_epicure/wells/epicure_notum_r1_c1f/render
+tracker:
+  segmentation: Cellpose-SAM models/cpsam_allsets_v1, cellprob 0
+  linker: Trackastra general_2d
+  mode: greedy
+  why: 'the cells divide: the linker may make divisions'
+measured:
+  image_shape: [512, 512]
+  n_frames: 60
+  cell_area_px: {median: 692, p5: 221, p95: 1126}
+  diameter_px: 29.7
+  step_px: {median: 2.55, p90: 5.38, p99: 8.48}
+  frames_per_diameter: 11.62
+  cells_per_frame: 329.1
+  nn_px: 23.6
+  border_fraction: 0.8
+  tracks_with_parent: 100
+human:
+  cell_type: tightly packed polygonal epithelial cells in developing Drosophila notum tissue
+  instrument: confocal fluorescence microscope (E-cadherin-GFP membrane label)
+  modality: fluorescence
+  shape_stable: true
+  debris: none (tissue is a continuous polygonal monolayer)
+  divides: true
+  division: A polygonal epithelial cell divides along a new membrane junction into two adjacent polygonal daughter cells.
+  priorities: centroid, identity and lineage; mask boundaries do not matter

@@ -1,0 +1,31 @@
+# Dataset card (L1) of jens/jens_niemann for the full model (experiments/allsets_v1/full.sh, split experiments/allsets_v1/split.tsv: test-unseen).
+# Tracking under review: Cellpose-SAM fine-tuned on the training sequences of experiments/allsets_v1/split.tsv (models/cpsam_allsets_v1, cellprob 0) + Trackastra general_2d greedy (divides: true).
+# 'measured' is harness.profile's on that tracking; 'human' is experiments/allsets_v1/human.yaml's entry. The reference is data/jens/jens_niemann_GT.
+name: jens jens_niemann (Cellpose-SAM cpsam_full + Trackastra greedy)
+dataset: jens
+paths:
+  data: data/jens
+  images: jens_niemann
+  sequence: jens_niemannf
+  reference: jens_niemann
+  workspace: work/allsets_v1/wells/jens_niemannf
+  render_root: work/allsets_v1/wells/jens_niemannf/render
+measured:
+  image_shape: [1015, 1180]
+  n_frames: 20
+  cell_area_px: {median: 1437, p5: 556, p95: 2763}
+  diameter_px: 42.8
+  step_px: {median: 3.9, p90: 9.3, p99: 19.01}
+  frames_per_diameter: 10.96
+  cells_per_frame: 139.7
+  nn_px: 61.5
+  border_fraction: 0.535
+  tracks_with_parent: 24
+human:
+  cell_type: cells (crowded)
+  instrument: microscope not stated
+  modality: brightfield
+  shape_stable: false
+  debris: occasional
+  divides: true
+  priorities: centroid, identity and lineage; mask boundaries do not matter

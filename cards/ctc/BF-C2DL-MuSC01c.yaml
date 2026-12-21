@@ -1,0 +1,37 @@
+# Dataset card (L1) of a Cell Tracking Challenge sequence (experiments/ctc/oracle.sh). 'measured' is harness.profile's on the
+# tracking under review: Cellpose-SAM fine-tuned (models/cpsam_ctc01) + Trackastra general_2d greedy (experiments/ctc/baseline.sh);
+# 'human' is experiments/ctc/human.yaml's entry of the dataset. The reference is Hang's annotation (data/ctc/<seq>_GT).
+name: CTC BF-C2DL-MuSC01 (Cellpose-SAM + Trackastra greedy)
+dataset: CTC
+reference_border_px: 25        # the reference has no cell that lies wholly within this band at the image edge (the challenge's field of interest; experiments/ctc/score.py)
+paths:
+  data: data/ctc
+  images: BF-C2DL-MuSC01
+  sequence: BF-C2DL-MuSC01c
+  reference: BF-C2DL-MuSC01
+  workspace: work/wells/BF-C2DL-MuSC01c
+  render_root: work/wells/BF-C2DL-MuSC01c/render
+tracker:
+  segmentation: Cellpose-SAM models/cpsam_ctc01, cellprob 0
+  linker: Trackastra general_2d
+  mode: greedy
+  why: 'the cells divide: the linker may make divisions'
+measured:
+  image_shape: [1036, 1070]
+  n_frames: 1376
+  cell_area_px: {median: 371, p5: 75, p95: 1815}
+  diameter_px: 21.7
+  step_px: {median: 6.52, p90: 26.43, p99: 44.69}
+  frames_per_diameter: 3.34
+  cells_per_frame: 6.1
+  nn_px: 158.0
+  border_fraction: 0.215
+  tracks_with_parent: 200
+human:
+  cell_type: mouse muscle stem cells in hydrogel microwells
+  instrument: Zeiss PALM/AxioObserver Z1, 5 min per frame
+  modality: brightfield
+  shape_stable: false
+  debris: common; texture of the microwell's floor and rim
+  divides: true
+  priorities: centroid, identity and lineage; mask boundaries do not matter

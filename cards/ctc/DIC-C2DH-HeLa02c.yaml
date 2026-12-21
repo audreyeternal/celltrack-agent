@@ -1,0 +1,37 @@
+# Dataset card (L1) of a Cell Tracking Challenge sequence (experiments/ctc/oracle.sh). 'measured' is harness.profile's on the
+# tracking under review: Cellpose-SAM fine-tuned (models/cpsam_ctc01) + Trackastra general_2d greedy (experiments/ctc/baseline.sh);
+# 'human' is experiments/ctc/human.yaml's entry of the dataset. The reference is Hang's annotation (data/ctc/<seq>_GT).
+name: CTC DIC-C2DH-HeLa02 (Cellpose-SAM + Trackastra greedy)
+dataset: CTC
+reference_border_px: 50        # the reference has no cell that lies wholly within this band at the image edge (the challenge's field of interest; experiments/ctc/score.py)
+paths:
+  data: data/ctc
+  images: DIC-C2DH-HeLa02
+  sequence: DIC-C2DH-HeLa02c
+  reference: DIC-C2DH-HeLa02
+  workspace: work/wells/DIC-C2DH-HeLa02c
+  render_root: work/wells/DIC-C2DH-HeLa02c/render
+tracker:
+  segmentation: Cellpose-SAM models/cpsam_ctc01, cellprob 0
+  linker: Trackastra general_2d
+  mode: greedy
+  why: 'the cells divide: the linker may make divisions'
+measured:
+  image_shape: [512, 512]
+  n_frames: 84
+  cell_area_px: {median: 12224, p5: 3824, p95: 23275}
+  diameter_px: 124.8
+  step_px: {median: 6.81, p90: 16.92, p99: 35.99}
+  frames_per_diameter: 18.33
+  cells_per_frame: 12.8
+  nn_px: 105.5
+  border_fraction: 1.0
+  tracks_with_parent: 14
+human:
+  cell_type: HeLa cells on a flat glass
+  instrument: Zeiss LSM 510 Meta, 10 min per frame
+  modality: differential interference contrast
+  shape_stable: false
+  debris: none
+  divides: true
+  priorities: centroid, identity and lineage; mask boundaries do not matter

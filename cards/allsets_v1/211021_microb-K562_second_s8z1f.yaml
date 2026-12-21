@@ -1,0 +1,31 @@
+# Dataset card (L1) of microb/211021_microb-K562_second_s8z1 for the full model (experiments/allsets_v1/full.sh, split experiments/allsets_v1/split.tsv: test-unseen).
+# Tracking under review: Cellpose-SAM fine-tuned on the training sequences of experiments/allsets_v1/split.tsv (models/cpsam_allsets_v1, cellprob 0) + Trackastra general_2d greedy (divides: true).
+# 'measured' is harness.profile's on that tracking; 'human' is experiments/allsets_v1/human.yaml's entry. The reference is data/microb/211021_microb-K562_second_s8z1_GT.
+name: microb 211021_microb-K562_second_s8z1 (Cellpose-SAM cpsam_full + Trackastra greedy)
+dataset: microb
+paths:
+  data: data/microb
+  images: 211021_microb-K562_second_s8z1
+  sequence: 211021_microb-K562_second_s8z1f
+  reference: 211021_microb-K562_second_s8z1
+  workspace: work/allsets_v1/wells/211021_microb-K562_second_s8z1f
+  render_root: work/allsets_v1/wells/211021_microb-K562_second_s8z1f/render
+measured:
+  image_shape: [300, 300]
+  n_frames: 61
+  cell_area_px: {median: 466, p5: 55, p95: 705}
+  diameter_px: 24.4
+  step_px: {median: 0.74, p90: 3.46, p99: 12.16}
+  frames_per_diameter: 32.92
+  cells_per_frame: 19.6
+  nn_px: 30.6
+  border_fraction: 0.266
+  tracks_with_parent: 24
+human:
+  cell_type: K562 cells
+  instrument: microscope not stated
+  modality: brightfield
+  shape_stable: true
+  debris: occasional
+  divides: true
+  priorities: centroid, identity and lineage; mask boundaries do not matter

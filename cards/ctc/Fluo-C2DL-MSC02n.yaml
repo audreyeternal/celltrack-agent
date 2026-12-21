@@ -1,0 +1,37 @@
+# Dataset card (L1) of ctc/Fluo-C2DL-MSC02 for the full model (experiments/allsets_v1/full.sh, split experiments/allsets_v1/split.tsv: train).
+# Tracking under review: Cellpose-SAM fine-tuned (models/cpsam_ctc01) + Trackastra general_2d greedy_nodiv (divides: false).
+# 'measured' is harness.profile's on that tracking; 'human' is experiments/ctc/human.yaml's entry. The reference is data/ctc/Fluo-C2DL-MSC02_GT.
+name: CTC Fluo-C2DL-MSC02 (Cellpose-SAM + Trackastra greedy_nodiv)
+dataset: CTC
+reference_border_px: 50        # the reference has no cell that lies wholly within this band at the image edge (the challenge's field of interest; experiments/ctc/score.py)
+paths:
+  data: data/ctc
+  images: Fluo-C2DL-MSC02
+  sequence: Fluo-C2DL-MSC02n
+  reference: Fluo-C2DL-MSC02
+  workspace: work/wells/Fluo-C2DL-MSC02n
+  render_root: work/wells/Fluo-C2DL-MSC02n/render
+tracker:
+  segmentation: Cellpose-SAM models/cpsam_ctc01, cellprob 0
+  linker: Trackastra general_2d
+  mode: greedy_nodiv
+  why: 'the cells do not divide: the linker makes none'
+measured:
+  image_shape: [782, 1200]
+  n_frames: 48
+  cell_area_px: {median: 6577, p5: 114, p95: 18212}
+  diameter_px: 91.5
+  step_px: {median: 42.71, p90: 121.07, p99: 192.82}
+  frames_per_diameter: 2.14
+  cells_per_frame: 3.9
+  nn_px: 347.5
+  border_fraction: 0.544
+  tracks_with_parent: 0
+human:
+  cell_type: rat mesenchymal stem cells on a flat polyacrylamide substrate
+  instrument: PerkinElmer UltraVIEW ERS, 20-30 min per frame
+  modality: fluorescence
+  shape_stable: false
+  debris: none
+  divides: false
+  priorities: centroid and identity only; mask boundaries do not matter

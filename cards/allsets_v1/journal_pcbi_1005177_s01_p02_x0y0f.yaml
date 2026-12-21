@@ -1,0 +1,36 @@
+# Dataset card (L1) of dnn/journal_pcbi_1005177_s01_p02_x0y0 for the full model (experiments/allsets_v1/full.sh, split experiments/allsets_v1/split.tsv: train).
+# Tracking under review: Cellpose-SAM fine-tuned on the training sequences of experiments/allsets_v1/split.tsv (models/cpsam_allsets_v1, cellprob 0) + Trackastra general_2d greedy (divides: true).
+# 'measured' is harness.profile's on that tracking; 'human' is experiments/allsets_v1/human.yaml's entry. The reference is data/dnn/journal_pcbi_1005177_s01_p02_x0y0_GT.
+name: dnn journal_pcbi_1005177_s01_p02_x0y0 (Cellpose-SAM cpsam_full + Trackastra greedy)
+dataset: dnn
+paths:
+  data: data/dnn
+  images: journal_pcbi_1005177_s01_p02_x0y0
+  sequence: journal_pcbi_1005177_s01_p02_x0y0f
+  reference: journal_pcbi_1005177_s01_p02_x0y0
+  workspace: work/allsets_v1/wells/journal_pcbi_1005177_s01_p02_x0y0f
+  render_root: work/allsets_v1/wells/journal_pcbi_1005177_s01_p02_x0y0f/render
+tracker:
+  segmentation: Cellpose-SAM models/cpsam_allsets_v1, cellprob 0
+  linker: Trackastra general_2d
+  mode: greedy
+  why: 'the cells divide: the linker may make divisions'
+measured:
+  image_shape: [584, 600]
+  n_frames: 71
+  cell_area_px: {median: 667, p5: 258, p95: 1029}
+  diameter_px: 29.1
+  step_px: {median: 1.43, p90: 3.24, p99: 6.6}
+  frames_per_diameter: 20.33
+  cells_per_frame: 212.9
+  nn_px: 28.1
+  border_fraction: 0.409
+  tracks_with_parent: 162
+human:
+  modality: fluorescence
+  shape_stable: true
+  debris: occasional; bright fragments
+  divides: true
+  cell_type: nuclei of HEK293 cells (fluorescent nuclear marker)
+  instrument: microscope not stated
+  priorities: centroid, identity and lineage; mask boundaries do not matter

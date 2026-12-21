@@ -1,0 +1,31 @@
+# Dataset card (L1) of microb/211111_microb_CTR-CTG-SyDR_s4z1 for the full model (experiments/allsets_v1/full.sh, split experiments/allsets_v1/split.tsv: test-unseen).
+# Tracking under review: Cellpose-SAM fine-tuned on the training sequences of experiments/allsets_v1/split.tsv (models/cpsam_allsets_v1, cellprob 0) + Trackastra general_2d greedy (divides: true).
+# 'measured' is harness.profile's on that tracking; 'human' is experiments/allsets_v1/human.yaml's entry. The reference is data/microb/211111_microb_CTR-CTG-SyDR_s4z1_GT.
+name: microb 211111_microb_CTR-CTG-SyDR_s4z1 (Cellpose-SAM cpsam_full + Trackastra greedy)
+dataset: microb
+paths:
+  data: data/microb
+  images: 211111_microb_CTR-CTG-SyDR_s4z1
+  sequence: 211111_microb_CTR-CTG-SyDR_s4z1f
+  reference: 211111_microb_CTR-CTG-SyDR_s4z1
+  workspace: work/allsets_v1/wells/211111_microb_CTR-CTG-SyDR_s4z1f
+  render_root: work/allsets_v1/wells/211111_microb_CTR-CTG-SyDR_s4z1f/render
+measured:
+  image_shape: [300, 300]
+  n_frames: 61
+  cell_area_px: {median: 508, p5: 72, p95: 696}
+  diameter_px: 25.4
+  step_px: {median: 2.77, p90: 7.12, p99: 15.56}
+  frames_per_diameter: 9.2
+  cells_per_frame: 13.3
+  nn_px: 35.0
+  border_fraction: 0.909
+  tracks_with_parent: 10
+human:
+  cell_type: K562 cells
+  instrument: microscope not stated
+  modality: brightfield
+  shape_stable: true
+  debris: occasional
+  divides: true
+  priorities: centroid, identity and lineage; mask boundaries do not matter

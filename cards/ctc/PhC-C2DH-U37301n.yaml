@@ -1,0 +1,37 @@
+# Dataset card (L1) of ctc/PhC-C2DH-U37301 for the full model (experiments/allsets_v1/full.sh, split experiments/allsets_v1/split.tsv: train).
+# Tracking under review: Cellpose-SAM fine-tuned (models/cpsam_ctc01) + Trackastra general_2d greedy_nodiv (divides: false).
+# 'measured' is harness.profile's on that tracking; 'human' is experiments/ctc/human.yaml's entry. The reference is data/ctc/PhC-C2DH-U37301_GT.
+name: CTC PhC-C2DH-U37301 (Cellpose-SAM + Trackastra greedy_nodiv)
+dataset: CTC
+reference_border_px: 50        # the reference has no cell that lies wholly within this band at the image edge (the challenge's field of interest; experiments/ctc/score.py)
+paths:
+  data: data/ctc
+  images: PhC-C2DH-U37301
+  sequence: PhC-C2DH-U37301n
+  reference: PhC-C2DH-U37301
+  workspace: work/wells/PhC-C2DH-U37301n
+  render_root: work/wells/PhC-C2DH-U37301n/render
+tracker:
+  segmentation: Cellpose-SAM models/cpsam_ctc01, cellprob 0
+  linker: Trackastra general_2d
+  mode: greedy_nodiv
+  why: 'the cells do not divide: the linker makes none'
+measured:
+  image_shape: [520, 696]
+  n_frames: 115
+  cell_area_px: {median: 3203, p5: 671, p95: 9295}
+  diameter_px: 63.9
+  step_px: {median: 3.32, p90: 10.19, p99: 24.36}
+  frames_per_diameter: 19.22
+  cells_per_frame: 7.3
+  nn_px: 142.7
+  border_fraction: 0.9
+  tracks_with_parent: 0
+human:
+  cell_type: glioblastoma-astrocytoma U373 cells on a polyacrylamide substrate
+  instrument: Nikon, 15 min per frame
+  modality: phase contrast
+  shape_stable: false
+  debris: occasional
+  divides: false
+  priorities: centroid and identity only; mask boundaries do not matter
