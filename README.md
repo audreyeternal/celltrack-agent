@@ -162,6 +162,23 @@ The [Qwen4 serving and evaluation recipes](experiments/agentic/qwen4/README.md) 
 
 </details>
 
+## Use as a coding-agent skill
+
+You can also invoke our repair harness directly from a coding agent (such as Claude Code or Codex CLI) using the bundled [`repair-tracking`](.agents/skills/repair-tracking/SKILL.md) skill. The canonical skill lives in `.agents/skills/repair-tracking/` and is symlinked at `.claude/skills/repair-tracking` for automatic discovery.
+
+With a local SAM 2 service running (`HARNESS_SAM_URL=http://127.0.0.1:8771`), ask your coding agent to proofread a CTC-format movie folder using the `repair-tracking` skill, or drive the session CLI directly:
+
+```bash
+CLI="python .agents/skills/repair-tracking/scripts/repair_cli.py"
+$CLI init --movie <result_dir> --card <card.yaml>
+$CLI suspects --movie <result_dir>
+$CLI call --movie <result_dir> inspect_frames '{"track_id": 12, "start_frame": 10, "end_frame": 25}'
+$CLI close --movie <result_dir>
+```
+
+> [!WARNING]
+> **Token and quota usage**: Running the harness tools through a general coding agent consumes significantly more input tokens than our dedicated repair loop (roughly **3.6x** more input tokens per case in our [harness ablation](docs/agentic_ablation.md)) because each turn carries the full coding-agent context and image reads. Watch your API quota carefully on long movies, and prefer the dedicated harness runner (`scripts/run/agentic_probe.py` or `experiments/agentic/whole_movie_all.py`) with a local open-weight model for batch processing.
+
 ## Reproducing the experiments
 
 The repository includes case construction, screener and whole-movie evaluation, SFT and preference training, and the harness ablations. All shell recipes read environment variables (`PYTHON_BIN`, `GPUS`, `TP`, `WORKERS`, `HARNESS_SAM_URL`) so they can be adapted to single-GPU or multi-GPU machines.

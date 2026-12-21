@@ -17,6 +17,7 @@
 | `experiments/agentic/` | Benchmark evaluation, whole-movie drivers, screener evaluation, ablations, and collection split metadata (`collection_config/`) |
 | `cards/` | Dataset metadata cards for the seven benchmark collections (`complexeye`, `ctc`, `allsets_v1`, `agentic`, `ood_bsub`, `ood_epicure`) |
 | `policies/` | Event-selection and repair composition configurations |
+| `.agents/skills/repair-tracking/` | Coding-agent skill (`SKILL.md` and `repair_cli.py`, symlinked at `.claude/skills/repair-tracking`) |
 
 ## Runtime directories (git-ignored)
 
